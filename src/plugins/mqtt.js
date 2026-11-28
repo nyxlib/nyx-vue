@@ -88,16 +88,30 @@ const _update_func = (endpoint, username, password) => {
 
         _url = url.toString();
 
-        _client = new paho.Client(
+        const client = new paho.Client(
             url.hostname,
             Number.parseInt(url.port || (url.protocol === 'wss:' ? '443' : '80')),
             url.pathname,
             uuid.v4()
         );
 
+        _client = client;
+
         /*------------------------------------------------------------------------------------------------------------*/
 
-        _client.onConnected = () => {
+        client.onConnected = () => {
+
+            if(_client !== client)
+            {
+                try {
+                    client.disconnect();
+                }
+                catch(/* NOSONAR */ _) {
+                    /* IGNORE */
+                }
+
+                return;
+            }
 
             _connected = true;
 
@@ -111,7 +125,19 @@ const _update_func = (endpoint, username, password) => {
 
         /*------------------------------------------------------------------------------------------------------------*/
 
-        _client.onConnectionLost = () => {
+        client.onConnectionLost = () => {
+
+            if(_client !== client)
+            {
+                //try {
+                //    client.disconnect();
+                //}
+                //catch(/* NOSONAR */ _) {
+                //    /* IGNORE */
+                //}
+
+                return;
+            }
 
             _connected = false;
 
@@ -125,7 +151,12 @@ const _update_func = (endpoint, username, password) => {
 
         /*------------------------------------------------------------------------------------------------------------*/
 
-        _client.onMessageArrived = (message) => {
+        client.onMessageArrived = (message) => {
+
+            if(_client !== client)
+            {
+                return;
+            }
 
             if(_messageCallback)
             {
@@ -138,12 +169,17 @@ const _update_func = (endpoint, username, password) => {
 
         /*------------------------------------------------------------------------------------------------------------*/
 
-        _client.connect({
+        client.connect({
             useSSL: url.protocol === 'wss:',
             userName: username || '',
             password: password || '',
             reconnect: true,
             onFailure: () => {
+
+                if(_client !== client)
+                {
+                    return;
+                }
 
                 _url = null;
                 _client = null;
