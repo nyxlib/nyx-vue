@@ -38,6 +38,16 @@ const sortedTabs = computed(() => Object.values(tabs.value).sort((x, y) => x.tab
 /* FUNCTIONS                                                                                                          */
 /*--------------------------------------------------------------------------------------------------------------------*/
 
+const activateFirstTab = () => {
+
+    if(tabListRef.value && !tabListRef.value.querySelector('.nav-link.active'))
+    {
+        sortedTabs.value[0]?.tabInstance?.show();
+    }
+};
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
 provide('addTab', /* NOSONAR */ (tabId, tabRank, tabTitle, tabIcon, tabClass, onShow, onShown, onHide, onHidden) => {
 
     const tab = tabs.value[tabId] = {
@@ -64,7 +74,7 @@ provide('addTab', /* NOSONAR */ (tabId, tabRank, tabTitle, tabIcon, tabClass, on
 
         /*------------------------------------------------------------------------------------------------------------*/
 
-        if(el)
+        if(el && tabs.value[tabId])
         {
             /*--------------------------------------------------------------------------------------------------------*/
 
@@ -95,12 +105,15 @@ provide('addTab', /* NOSONAR */ (tabId, tabRank, tabTitle, tabIcon, tabClass, on
             }
 
             /*--------------------------------------------------------------------------------------------------------*/
+
+            activateFirstTab();
+
+            /*--------------------------------------------------------------------------------------------------------*/
         }
 
         /*------------------------------------------------------------------------------------------------------------*/
     });
 
-    return Object.keys(tabs.value).length === 1;
 });
 
 /*--------------------------------------------------------------------------------------------------------------------*/
@@ -144,6 +157,10 @@ provide('delTab', (tabId) => {
     delete tabs.value[tabId];
 
     /*----------------------------------------------------------------------------------------------------------------*/
+
+    nextTick(activateFirstTab);
+
+    /*----------------------------------------------------------------------------------------------------------------*/
 });
 
 /*--------------------------------------------------------------------------------------------------------------------*/
@@ -185,7 +202,7 @@ provide('updateIcon', (tabId, tabIcon) => {
 
             <!-- *************************************************************************************************** -->
 
-            <button :class="['nav-link', 'px-3', 'py-2', tab.tabClass, {'active': idx === 0}]" type="button" data-bs-toggle="tab" :data-bs-target="`#${tab.tabId}`" role="tab" v-for="(tab, idx) in sortedTabs" :key="tab.tabId">
+            <button :class="['nav-link', 'px-3', 'py-2', tab.tabClass]" type="button" data-bs-toggle="tab" :data-bs-target="`#${tab.tabId}`" role="tab" v-for="tab in sortedTabs" :key="tab.tabId">
 
                 <i :class="['bi', `bi-${tab.tabIcon}`]" v-if="tab.tabIcon"></i>
 
@@ -233,7 +250,7 @@ provide('updateIcon', (tabId, tabIcon) => {
 
             <!-- *************************************************************************************************** -->
 
-            <button :class="['nav-link', 'px-3', 'py-2', tab.tabClass, {'active': idx === 0}]" type="button" data-bs-toggle="tab" :data-bs-target="`#${tab.tabId}`" role="tab" v-for="(tab, idx) in sortedTabs" :key="tab.tabId">
+            <button :class="['nav-link', 'px-3', 'py-2', tab.tabClass]" type="button" data-bs-toggle="tab" :data-bs-target="`#${tab.tabId}`" role="tab" v-for="tab in sortedTabs" :key="tab.tabId">
 
                 <i :class="['bi', `bi-${tab.tabIcon}`]" v-if="tab.tabIcon"></i>
 

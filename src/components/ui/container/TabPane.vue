@@ -1,7 +1,7 @@
 <script setup>
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-import {ref, watch, inject, onMounted, onUnmounted} from 'vue';
+import {watch, inject, onMounted, onUnmounted} from 'vue';
 
 import * as uuid from 'uuid';
 
@@ -46,10 +46,6 @@ const emit = defineEmits([
     'show', 'shown',
     'hide', 'hidden',
 ]);
-
-/*--------------------------------------------------------------------------------------------------------------------*/
-
-const isFirst = ref(false);
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
@@ -111,7 +107,7 @@ onMounted(() => {
 
     if(addTab)
     {
-        isFirst.value = addTab(tabId, props.rank, props.title, props.icon, props.tabClass, onShow, onShown, onHide, onHidden);
+        addTab(tabId, props.rank, props.title, props.icon, props.tabClass, onShow, onShown, onHide, onHidden);
     }
 });
 
@@ -132,7 +128,7 @@ onUnmounted(() => {
 
     <!-- *********************************************************************************************************** -->
 
-    <div :class="['tab-pane', 'h-100', {'show': isFirst, 'active': isFirst}]" role="tabpanel" :id="tabId">
+    <div :class="['tab-pane', 'h-100']" role="tabpanel" :id="tabId">
 
         <div :class="['h-100', paneClass]">
 
