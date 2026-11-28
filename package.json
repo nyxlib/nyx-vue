@@ -38,6 +38,6 @@
         "vuedraggable": "^4.1.0"
     },
     "devDependencies": {
-        "eslint-plugin-vue": "^10.9.2"
+        "eslint-plugin-vue": "^10.12.1"
     }
 }
