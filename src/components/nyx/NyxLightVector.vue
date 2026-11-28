@@ -1,7 +1,7 @@
 <script setup>
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-import {ref, onMounted, onBeforeUnmount} from 'vue';
+import {ref, watch, onBeforeUnmount} from 'vue';
 
 import {Popover} from 'bootstrap';
 
@@ -51,23 +51,39 @@ const popoverRef = ref(null);
 let popoverInstance = null;
 
 /*--------------------------------------------------------------------------------------------------------------------*/
-/* INITIALIZATION                                                                                                     */
+/* WATCHERS                                                                                                           */
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-onMounted(() => {
+watch(() => [popoverRef.value, props.defLightVector['@hints']], ([element, hints]) => {
 
-    if(props.defLightVector['@hints'])
+    /*----------------------------------------------------------------------------------------------------------------*/
+
+    popoverInstance?.dispose();
+
+    popoverInstance = null;
+
+    /*----------------------------------------------------------------------------------------------------------------*/
+
+    if(element)
     {
-        popoverInstance = new Popover(popoverRef.value, {
-            html: true,
-            trigger: 'focus hover',
-            content: marked.parse(props.defLightVector['@hints'])
-        });
+        element.style.cursor = hints ? 'pointer' : '';
 
-        popoverRef.value.style.cursor = 'pointer';
+        if(hints)
+        {
+            popoverInstance = new Popover(element, {
+                html: true,
+                trigger: 'focus hover',
+                content: marked.parse(hints)
+            });
+        }
     }
-});
 
+    /*----------------------------------------------------------------------------------------------------------------*/
+
+}, {flush: 'post'});
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+/* INITIALIZATION                                                                                                     */
 /*--------------------------------------------------------------------------------------------------------------------*/
 
 onBeforeUnmount(() => {

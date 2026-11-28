@@ -1,7 +1,7 @@
 <script setup>
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-import {ref, inject, onMounted, onBeforeUnmount} from 'vue';
+import {ref, inject, watch, onBeforeUnmount} from 'vue';
 
 import {Popover} from 'bootstrap';
 
@@ -72,23 +72,39 @@ const sendMessage = () => {
 };
 
 /*--------------------------------------------------------------------------------------------------------------------*/
-/* INITIALIZATION                                                                                                     */
+/* WATCHERS                                                                                                           */
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-onMounted(() => {
+watch(() => [popoverRef.value, props.defTextVector['@hints']], ([element, hints]) => {
 
-    if(props.defTextVector['@hints'])
+    /*----------------------------------------------------------------------------------------------------------------*/
+
+    popoverInstance?.dispose();
+
+    popoverInstance = null;
+
+    /*----------------------------------------------------------------------------------------------------------------*/
+
+    if(element)
     {
-        popoverInstance = new Popover(popoverRef.value, {
-            html: true,
-            trigger: 'focus hover',
-            content: marked.parse(props.defTextVector['@hints'])
-        });
+        element.style.cursor = hints ? 'pointer' : '';
 
-        popoverRef.value.style.cursor = 'pointer';
+        if(hints)
+        {
+            popoverInstance = new Popover(element, {
+                html: true,
+                trigger: 'focus hover',
+                content: marked.parse(hints)
+            });
+        }
     }
-});
 
+    /*----------------------------------------------------------------------------------------------------------------*/
+
+}, {flush: 'post'});
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+/* INITIALIZATION                                                                                                     */
 /*--------------------------------------------------------------------------------------------------------------------*/
 
 onBeforeUnmount(() => {
