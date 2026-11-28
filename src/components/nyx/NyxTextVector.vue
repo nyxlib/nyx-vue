@@ -1,7 +1,7 @@
 <script setup>
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-import {ref, inject, onMounted} from 'vue';
+import {ref, inject, onMounted, onBeforeUnmount} from 'vue';
 
 import {Popover} from 'bootstrap';
 
@@ -52,6 +52,10 @@ const props = defineProps({
 const popoverRef = ref(null);
 
 /*--------------------------------------------------------------------------------------------------------------------*/
+
+let popoverInstance = null;
+
+/*--------------------------------------------------------------------------------------------------------------------*/
 /* FUNCTIONS                                                                                                          */
 /*--------------------------------------------------------------------------------------------------------------------*/
 
@@ -75,7 +79,7 @@ onMounted(() => {
 
     if(props.defTextVector['@hints'])
     {
-        /* NOSONAR */ new Popover(popoverRef.value, {
+        popoverInstance = new Popover(popoverRef.value, {
             html: true,
             trigger: 'focus hover',
             content: marked.parse(props.defTextVector['@hints'])
@@ -83,6 +87,13 @@ onMounted(() => {
 
         popoverRef.value.style.cursor = 'pointer';
     }
+});
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+onBeforeUnmount(() => {
+
+    popoverInstance?.dispose();
 });
 
 /*--------------------------------------------------------------------------------------------------------------------*/
@@ -96,9 +107,9 @@ onMounted(() => {
 
         <!-- ******************************************************************************************************* -->
 
-        <div class="col-lg-3" v-if="showStatus">
+        <div class="lg:col-3" v-if="showStatus">
 
-            <i :class="['bi', 'bi-circle-fill', `text-${COLORS[defTextVector['@state']]}`]"></i>
+            <i :class="['bi', 'bi-circle-fill', `fg-${COLORS[defTextVector['@state']]}`]"></i>
 
             <span class="ms-1" ref="popoverRef">{{ defTextVector['@label'] || defTextVector['@name'] }}</span>
 
@@ -106,7 +117,7 @@ onMounted(() => {
 
         <!-- ******************************************************************************************************* -->
 
-        <div :class="[align || direction === 'col' ? (showStatus ? 'col-lg-7' : 'col-lg-10') : (showStatus ? 'col-lg-9' : 'col-lg-12')]">
+        <div :class="[align || direction === 'col' ? (showStatus ? 'lg:col-7' : 'lg:col-10') : (showStatus ? 'lg:col-9' : 'lg:col-12')]">
 
             <!-- *************************************************************************************************** -->
 
@@ -128,8 +139,8 @@ onMounted(() => {
 
             <div class="pb-1" v-if="props.defTextVector['@perm'] !== 'ro' && direction === 'row'">
 
-                <button class="btn btn-sm btn-primary h-100 w-100" @click="sendMessage">
-                    <i :class="['position-absolute', 'bi', 'bi-circle-fill', `text-${COLORS[defTextVector['@state']]}`]" style="top: calc(0.25rem + 1px); left: 0.5rem;" v-if="!showStatus"></i>
+                <button class="btn btn-sm btn-solid theme-primary h-100 w-100" @click="sendMessage">
+                    <i :class="['position-absolute', 'bi', 'bi-circle-fill', `fg-${COLORS[defTextVector['@state']]}`]" style="top: calc(0.25rem + 1px); left: 0.5rem;" v-if="!showStatus"></i>
                     Apply
                 </button>
 
@@ -141,10 +152,10 @@ onMounted(() => {
 
         <!-- ******************************************************************************************************* -->
 
-        <div class="col-lg-2 pb-1" v-if="defTextVector['@perm'] !== 'ro' && direction === 'col'">
+        <div class="lg:col-2 pb-1" v-if="defTextVector['@perm'] !== 'ro' && direction === 'col'">
 
-            <button class="btn btn-sm btn-primary h-100 w-100" @click="sendMessage">
-                <i :class="['position-absolute', 'bi', 'bi-circle-fill', `text-${COLORS[defTextVector['@state']]}`]" style="top: calc(0.25rem + 1px); left: 0.5rem;" v-if="!showStatus"></i>
+            <button class="btn btn-sm btn-solid theme-primary h-100 w-100" @click="sendMessage">
+                <i :class="['position-absolute', 'bi', 'bi-circle-fill', `fg-${COLORS[defTextVector['@state']]}`]" style="top: calc(0.25rem + 1px); left: 0.5rem;" v-if="!showStatus"></i>
                 Apply
             </button>
 

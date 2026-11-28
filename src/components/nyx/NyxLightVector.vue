@@ -1,7 +1,7 @@
 <script setup>
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-import {ref, onMounted} from 'vue';
+import {ref, onMounted, onBeforeUnmount} from 'vue';
 
 import {Popover} from 'bootstrap';
 
@@ -47,6 +47,10 @@ const props = defineProps({
 const popoverRef = ref(null);
 
 /*--------------------------------------------------------------------------------------------------------------------*/
+
+let popoverInstance = null;
+
+/*--------------------------------------------------------------------------------------------------------------------*/
 /* INITIALIZATION                                                                                                     */
 /*--------------------------------------------------------------------------------------------------------------------*/
 
@@ -54,7 +58,7 @@ onMounted(() => {
 
     if(props.defLightVector['@hints'])
     {
-        /* NOSONAR */ new Popover(popoverRef.value, {
+        popoverInstance = new Popover(popoverRef.value, {
             html: true,
             trigger: 'focus hover',
             content: marked.parse(props.defLightVector['@hints'])
@@ -62,6 +66,13 @@ onMounted(() => {
 
         popoverRef.value.style.cursor = 'pointer';
     }
+});
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+onBeforeUnmount(() => {
+
+    popoverInstance?.dispose();
 });
 
 /*--------------------------------------------------------------------------------------------------------------------*/
@@ -75,9 +86,9 @@ onMounted(() => {
 
         <!-- ******************************************************************************************************* -->
 
-        <div class="col-lg-3" v-if="showStatus">
+        <div class="lg:col-3" v-if="showStatus">
 
-            <i :class="['bi', 'bi-circle-fill', `text-${COLORS[defLightVector['@state']]}`]"></i>
+            <i :class="['bi', 'bi-circle-fill', `fg-${COLORS[defLightVector['@state']]}`]"></i>
 
             <span class="ms-1" ref="popoverRef">{{ defLightVector['@label'] || defLightVector['@name'] }}</span>
 
@@ -85,11 +96,11 @@ onMounted(() => {
 
         <!-- ******************************************************************************************************* -->
 
-        <div :class="[align ? (showStatus ? 'col-lg-7' : 'col-lg-10') : (showStatus ? 'col-lg-9' : 'col-lg-12'), 'text-center']">
+        <div :class="[align ? (showStatus ? 'lg:col-7' : 'lg:col-10') : (showStatus ? 'lg:col-9' : 'lg:col-12'), 'text-center']">
 
             <div v-for="defLight in defLightVector['children']" :key="`${defLight['@name']}-${defLight['@rank']}`">
 
-                <i :class="['bi', 'bi-circle-fill', `text-${COLORS[defLight['$']]}`]"></i>
+                <i :class="['bi', 'bi-circle-fill', `fg-${COLORS[defLight['$']]}`]"></i>
 
                 {{ defLight['@label'] || defLight['@name'] }}
 

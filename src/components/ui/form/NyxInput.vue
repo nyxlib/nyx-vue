@@ -5,7 +5,7 @@ import {computed} from 'vue';
 
 import * as uuid from 'uuid';
 
-import Multiselect from '@vueform/multiselect';
+import NyxCombobox from './NyxCombobox.vue';
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
@@ -137,22 +137,16 @@ const toggle = () => {
 
         <!-- ******************************************************************************************************* -->
 
-        <multiselect mode="single"
-                     :required="false"
-                     :can-clear="true"
-                     :searchable="true"
-                     :create-option="false"
-                     :allow-absent="true"
-                     :close-on-select="true"
-                     :options="nyxStore.variableDefs"
-                     :id="id"
-                     v-model.trim="nyxVar"
-                     v-if="modelValue.mode === 'var'"
+        <nyx-combobox :options="nyxStore.variableDefs"
+                      label="Variable"
+                      :id="`${id}_variable`"
+                      v-model="nyxVar"
+                      v-if="modelValue.mode === 'var'"
         />
 
         <!-- ******************************************************************************************************* -->
 
-        <button :class="['btn', {'btn-outline-secondary': modelValue.mode === 'val', 'btn-outline-primary': modelValue.mode === 'var'}]" type="button" @click="toggle">
+        <button :class="['btn', {'btn-outline theme-secondary': modelValue.mode === 'val', 'btn-outline theme-primary': modelValue.mode === 'var'}]" type="button" @click="toggle">
             <i class="bi bi-braces"></i>
         </button>
 

@@ -421,7 +421,7 @@ onUnmounted(() => {
 
 .nyx-topology-icon {
 
-    fill: var(--bs-body-color);
+    fill: var(--bs-fg-body);
     font-size: 1.75000000000rem;
     font-family: bootstrap-icons;
 }
@@ -430,7 +430,7 @@ onUnmounted(() => {
 
 .nyx-topology-label {
 
-    fill: var(--bs-body-color);
+    fill: var(--bs-fg-body);
     font-size: 0.7500000000000000rem;
     font-family: var(--bs-body-font-family);
 }

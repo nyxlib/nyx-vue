@@ -4,7 +4,7 @@ import {createPinia} from 'pinia';
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-import * as popperJS from '@popperjs/core';
+import * as floatingUI from '@floating-ui/dom';
 import * as bootstrap from 'bootstrap';
 import draggable from 'vuedraggable';
 import airDatepicker from 'air-datepicker';
@@ -56,7 +56,7 @@ const setup = (app, pinia = null) => {
 
     /*----------------------------------------------------------------------------------------------------------------*/
 
-    window.__NYX_POPPERJS__ = /* NOSONAR */ popperJS;
+    window.__NYX_FLOATING_UI__ = /* NOSONAR */ floatingUI;
     window.__NYX_BOOTSTRAP__ = /* NOSONAR */ bootstrap;
     window.__NYX_DRAGGABLE__ = /* NOSONAR */ draggable;
 	window.__NYX_AIR_DATEPICKER__ = /* NOSONAR */ airDatepicker;

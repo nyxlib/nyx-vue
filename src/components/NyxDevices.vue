@@ -3,7 +3,7 @@
 
 import {watch, reactive} from 'vue';
 
-import Multiselect from '@vueform/multiselect';
+import NyxCombobox from './ui/form/NyxCombobox.vue';
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
@@ -69,12 +69,12 @@ watch(() => props.modelValue, (modelValue) => {
         </div>
         <div class="card-body px-3 py-2">
 
-            <div class="alert alert-warning mb-1" v-if="!nyxStore.isConnected">
+            <div class="alert theme-warning mb-1" v-if="!nyxStore.isConnected">
                 <i class="bi bi-exclamation-triangle"></i> Not connected!
             </div>
 
             <div class="row">
-                <div class="col-md-6" v-for="([a, b], idx) in [[0, 8], [8, 64]]" :key="idx">
+                <div class="md:col-6" v-for="([a, b], idx) in [[0, 8], [8, 64]]" :key="idx">
 
                     <!-- ******************************************************************************************* -->
 
@@ -102,14 +102,10 @@ watch(() => props.modelValue, (modelValue) => {
                                 </td>
                                 <td class="text-center">
 
-                                    <multiselect
-                                        mode="single"
-
-                                        :can-clear="true"
-                                        :searchable="true"
-                                        :create-option="true"
-                                        :close-on-select="true"
+                                    <nyx-combobox
                                         :options="nyxStore.deviceDefs"
+                                        :allow-custom="true"
+                                        :label="`${categoryDef.label} device`"
                                         :model-value="localDevices[categoryDef.value]"
                                         @update:model-value="(value) => setDevice(categoryDef.value, value)"
 

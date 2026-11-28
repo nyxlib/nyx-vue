@@ -124,7 +124,7 @@ const filteredStreams = computed(() => {
                             <i class="bi bi-funnel"></i>
                             Filter
                         </span>
-                        <input class="form-control" type="text" v-model="streamFilter" />
+                        <input class="form-control" type="text" v-model="blobFilter" />
                     </div>
 
                     <!-- ******************************************************************************************* -->

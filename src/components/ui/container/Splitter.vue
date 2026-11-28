@@ -182,7 +182,7 @@ onBeforeUnmount(() => {
 /*--------------------------------------------------------------------------------------------------------------------*/
 
 .gutter {
-    background-color: rgba(var(--bs-body-color-rgb), 0.03);
+    background-color: color-mix(in oklch, var(--bs-fg-body) 3%, transparent);
     background-repeat: no-repeat;
     background-position: 50%;
 }

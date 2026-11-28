@@ -1,9 +1,9 @@
 <script setup>
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-import {ref, inject} from 'vue';
+import {ref, inject, onMounted, onBeforeUnmount} from 'vue';
 
-import {Modal} from 'bootstrap';
+import {Dialog} from 'bootstrap';
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
@@ -33,12 +33,16 @@ const props = defineProps({
 const consoleEl = ref(null);
 
 /*--------------------------------------------------------------------------------------------------------------------*/
+
+let consoleInstance = null;
+
+/*--------------------------------------------------------------------------------------------------------------------*/
 /* FUNCTIONS                                                                                                          */
 /*--------------------------------------------------------------------------------------------------------------------*/
 
 const show = () => {
 
-    Modal.getOrCreateInstance(consoleEl.value).show();
+    consoleInstance?.show();
 };
 
 /*--------------------------------------------------------------------------------------------------------------------*/
@@ -52,6 +56,22 @@ const clear = () => {
 };
 
 /*--------------------------------------------------------------------------------------------------------------------*/
+/* INITIALIZATION                                                                                                     */
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+onMounted(() => {
+
+    consoleInstance = new Dialog(consoleEl.value);
+});
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+onBeforeUnmount(() => {
+
+    consoleInstance?.dispose();
+});
+
+/*--------------------------------------------------------------------------------------------------------------------*/
 </script>
 
 <template>
@@ -60,10 +80,10 @@ const clear = () => {
     <!-- BUTTON                                                                                                       -->
     <!-- *********************************************************************************************************** -->
 
-    <button class="btn btn-xs btn-secondary" type="button" @click="show">
+    <button class="btn btn-xs btn-solid theme-secondary" type="button" @click="show">
         <i class="bi bi-card-text"></i>
         logs
-        <span class="badge rounded-pill bg-danger">
+        <span class="badge rounded-pill theme-danger">
             {{ nyxStore.numberOfMessages(props.deviceName) }}
         </span>
     </button>
@@ -74,35 +94,33 @@ const clear = () => {
 
     <teleport to="body">
 
-        <div class="modal" tabindex="-1" ref="consoleEl">
-            <div class="modal-dialog modal-dialog-centered modal-lg">
-                <div class="modal-content">
+        <dialog class="dialog dialog-lg" data-bs-theme="dark" aria-label="Device logs" ref="consoleEl">
 
                     <!-- ******************************************************************************************* -->
 
-                    <div class="modal-header px-3 py-2">
+                    <div class="dialog-header px-3 py-2">
 
-                        <h5 class="modal-title">
+                        <h5 class="dialog-title">
                             <i class="bi bi-card-text"></i>
                             {{ props.deviceName }}
                             [
-                            <button class="btn btn-xs btn-secondary" type="button" @click="clear">
+                            <button class="btn btn-xs btn-solid theme-secondary" type="button" @click="clear">
                                 <i class="bi bi-trash"></i>
                                 clear
-                                <span class="badge rounded-pill bg-danger">
+                                <span class="badge rounded-pill theme-danger">
                                     {{ nyxStore.numberOfMessages(props.deviceName) }}
                                 </span>
                             </button>
                             ]
                         </h5>
 
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
 
                     </div>
 
                     <!-- ******************************************************************************************* -->
 
-                    <div class="modal-body text-light bg-dark px-3 py-2">
+                    <div class="dialog-body px-3 py-2">
 
                         <pre class="font-monospace overflow-y-scroll" style="min-height: 30vh; max-height: 80vh;"><code v-for="entry in nyxStore.messageDict[props.deviceName]" :key="entry">{{ `${entry.timestamp}: ${entry.message.trim()}\n` }}</code></pre>
 
@@ -110,9 +128,7 @@ const clear = () => {
 
                     <!-- ******************************************************************************************* -->
 
-                </div>
-            </div>
-        </div>
+        </dialog>
 
     </teleport>
 
