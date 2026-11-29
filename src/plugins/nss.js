@@ -282,7 +282,10 @@ const _register_func = (stream, callback) => {
 
         entry.socket.addEventListener('close', () => {
 
-            _streamMap.delete(stream);
+            if(_streamMap.get(stream) === entry)
+            {
+                _streamMap.delete(stream);
+            }
         });
 
         /*------------------------------------------------------------------------------------------------------------*/
