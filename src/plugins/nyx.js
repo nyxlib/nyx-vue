@@ -103,7 +103,10 @@ const _init_func = (mqtt, nss) => {
 
     _mqtt.setConnectionCallback(_connectionCallback);
 
-    _connectionCallback(_mqtt.connected());
+    _connectionCallback(
+        _mqtt.connected() ? _mqtt.CONNECTED
+                          : _mqtt.DISCONNECTED
+    );
 
     /*----------------------------------------------------------------------------------------------------------------*/
 
@@ -141,7 +144,15 @@ const _init_func = (mqtt, nss) => {
 
 const _final_func = () => {
 
-    _mqtt.setConnectionCallback(null);
+    clearInterval(_timer);
+
+    _timer = null;
+
+    if(_mqtt)
+    {
+        _mqtt.setConnectionCallback(null);
+        _mqtt.setMessageCallback(null);
+    }
 };
 
 /*--------------------------------------------------------------------------------------------------------------------*/
@@ -232,13 +243,15 @@ const _processMessage = (message) => {
             const children1 = message['children'];
             const children2 = vector['children'];
 
-            for(let i = 0, j = Math.min(children1.length, children2.length); i < j; i++)
+            for(const child1 of children1)
             {
-                if('$' in children1[i] && children2[i]['$'] !== children1[i]['$'])
-                {
-                    children2[i]['@orig'] = children1[i]['$'];
+                const child2 = children2.find((child) => child['@name'] === child1['@name']);
 
-                    children2[i]['$'] = children1[i]['$'];
+                if(child2 && '$' in child1)
+                {
+                    child2['@orig'] = child1['$'];
+
+                    child2['$'] = child1['$'];
                 }
             }
 
