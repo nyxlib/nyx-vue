@@ -68,11 +68,11 @@ const filteredStreams = computed(() => {
     <!-- *********************************************************************************************************** -->
 
     <div class="card">
-        <div class="card-header d-block px-3 py-2">
+        <div class="card-header d-block px-5 py-3">
             <i class="bi bi-braces"></i>
             Variables
         </div>
-        <div class="card-body px-3 py-2">
+        <div class="card-body d-block px-5 py-3">
 
             <nav-tabs>
 
@@ -82,13 +82,12 @@ const filteredStreams = computed(() => {
                     <!-- VARIABLES                                                                                   -->
                     <!-- ******************************************************************************************* -->
 
-                    <div class="input-group mb-2">
-                        <span class="input-group-text">
+                    <label class="form-control form-adorn mb-3">
+                        <div class="form-adorn-icon">
                             <i class="bi bi-funnel"></i>
-                            Filter
-                        </span>
-                        <input class="form-control" type="text" v-model="variableFilter" />
-                    </div>
+                        </div>
+                        <input class="form-ghost" type="search" placeholder="Filter..." v-model="variableFilter">
+                    </label>
 
                     <!-- ******************************************************************************************* -->
 
@@ -119,13 +118,12 @@ const filteredStreams = computed(() => {
                     <!-- BLOBS                                                                                       -->
                     <!-- ******************************************************************************************* -->
 
-                    <div class="input-group mb-2">
-                        <span class="input-group-text">
+                    <label class="form-control form-adorn mb-3">
+                        <div class="form-adorn-icon">
                             <i class="bi bi-funnel"></i>
-                            Filter
-                        </span>
-                        <input class="form-control" type="text" v-model="blobFilter" />
-                    </div>
+                        </div>
+                        <input class="form-ghost" type="search" placeholder="Filter..." v-model="blobFilter">
+                    </label>
 
                     <!-- ******************************************************************************************* -->
 
@@ -156,13 +154,12 @@ const filteredStreams = computed(() => {
                     <!-- STREAMS                                                                                     -->
                     <!-- ******************************************************************************************* -->
 
-                    <div class="input-group mb-2">
-                        <span class="input-group-text">
+                    <label class="form-control form-adorn mb-3">
+                        <div class="form-adorn-icon">
                             <i class="bi bi-funnel"></i>
-                            Filter
-                        </span>
-                        <input class="form-control" type="text" v-model="streamFilter" />
-                    </div>
+                        </div>
+                        <input class="form-ghost" type="search" placeholder="Filter..." v-model="streamFilter">
+                    </label>
 
                     <!-- ******************************************************************************************* -->
 

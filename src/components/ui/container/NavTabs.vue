@@ -16,7 +16,7 @@ defineProps({
     },
     navClass: {
         type: [String, Array, Object],
-        default: 'mb-3',
+        default: 'mb-5',
     },
     contentClass: {
         type: [String, Array, Object],
@@ -202,7 +202,7 @@ provide('updateIcon', (tabId, tabIcon) => {
 
             <!-- *************************************************************************************************** -->
 
-            <button :class="['nav-link', 'px-3', 'py-2', tab.tabClass]" type="button" data-bs-toggle="tab" :data-bs-target="`#${tab.tabId}`" v-for="tab in sortedTabs" :key="tab.tabId">
+            <button :class="['nav-link', 'px-5', 'py-3', tab.tabClass]" type="button" data-bs-toggle="tab" :data-bs-target="`#${tab.tabId}`" v-for="tab in sortedTabs" :key="tab.tabId">
 
                 <i :class="['bi', `bi-${tab.tabIcon}`]" v-if="tab.tabIcon"></i>
 
@@ -212,7 +212,7 @@ provide('updateIcon', (tabId, tabIcon) => {
 
             <!-- *************************************************************************************************** -->
 
-            <div :class="['pb-2', {'ms-auto': !sortedTabs.some((tab) => tab.tabClass?.includes('ms-auto') || tab.tabClass?.includes('me-auto'))}]">
+            <div :class="['pb-3', {'ms-auto': !sortedTabs.some((tab) => tab.tabClass?.includes('ms-auto') || tab.tabClass?.includes('me-auto'))}]">
 
                 <slot name="button"></slot>
 
@@ -250,7 +250,7 @@ provide('updateIcon', (tabId, tabIcon) => {
 
             <!-- *************************************************************************************************** -->
 
-            <button :class="['nav-link', 'px-3', 'py-2', tab.tabClass]" type="button" data-bs-toggle="tab" :data-bs-target="`#${tab.tabId}`" v-for="tab in sortedTabs" :key="tab.tabId">
+            <button :class="['nav-link', 'px-5', 'py-3', tab.tabClass]" type="button" data-bs-toggle="tab" :data-bs-target="`#${tab.tabId}`" v-for="tab in sortedTabs" :key="tab.tabId">
 
                 <i :class="['bi', `bi-${tab.tabIcon}`]" v-if="tab.tabIcon"></i>
 
@@ -260,7 +260,7 @@ provide('updateIcon', (tabId, tabIcon) => {
 
             <!-- *************************************************************************************************** -->
 
-            <div :class="['pb-2', {'ms-auto': !sortedTabs.some((tab) => tab.tabClass?.includes('ms-auto') || tab.tabClass?.includes('me-auto'))}]">
+            <div :class="['pb-3', {'ms-auto': !sortedTabs.some((tab) => tab.tabClass?.includes('ms-auto') || tab.tabClass?.includes('me-auto'))}]">
 
                 <slot name="button"></slot>
 

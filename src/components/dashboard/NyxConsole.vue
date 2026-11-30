@@ -98,7 +98,7 @@ onBeforeUnmount(() => {
 
                     <!-- ******************************************************************************************* -->
 
-                    <div class="dialog-header px-3 py-2">
+                    <div class="dialog-header px-5 py-3">
 
                         <h5 class="dialog-title">
                             <i class="bi bi-card-text"></i>
@@ -120,7 +120,7 @@ onBeforeUnmount(() => {
 
                     <!-- ******************************************************************************************* -->
 
-                    <div class="dialog-body px-3 py-2">
+                    <div class="dialog-body px-5 py-3">
 
                         <pre class="font-monospace overflow-y-scroll" style="min-height: 30vh; max-height: 80vh;"><code v-for="entry in nyxStore.messageDict[props.deviceName]" :key="entry">{{ `${entry.timestamp}: ${entry.message.trim()}\n` }}</code></pre>
 

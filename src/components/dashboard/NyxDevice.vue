@@ -35,19 +35,19 @@ defineProps({
 
     <!-- *********************************************************************************************************** -->
 
-    <div class="shadow-sm card mb-3" style="width: 1200px;">
-        <div class="card-header d-block px-3 py-2">
+    <div class="shadow-sm card mb-5" style="width: 100%; max-width: 1200px;">
+        <div class="card-header d-block px-5 py-3">
             <i class="bi bi-command"></i>
             {{ deviceName }}
             [
                 <nyx-console :device-name="deviceName" />
             ]
         </div>
-        <div :class="['card-body', 'px-3', 'py-2', {'nyx-group-disabled': !nyxStore.isConnected}]">
+        <div :class="['card-body', 'px-5', 'py-3', {'nyx-group-disabled': !nyxStore.isConnected}]">
 
             <!-- *************************************************************************************************** -->
 
-            <nav-tabs nav-class="mb-4">
+            <nav-tabs>
 
                 <template v-for="(groupDescr, groupName) in deviceDescr" :key="groupName">
 
