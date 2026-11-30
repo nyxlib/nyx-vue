@@ -112,7 +112,7 @@ const toggle = () => {
 
         <!-- ******************************************************************************************************* -->
 
-        <input class="form-control form-control-sm"
+        <input class="form-control"
                :type="type"
                :min="parseFloat(min)"
                :max="parseFloat(max)"
@@ -126,7 +126,7 @@ const toggle = () => {
 
         <!-- ******************************************************************************************************* -->
 
-        <input class="form-control form-control-sm"
+        <input class="form-control"
                :type="type"
                :placeholder="placeholder"
                :readonly="modelValue.mode === 'var'"
@@ -138,14 +138,14 @@ const toggle = () => {
         <!-- ******************************************************************************************************* -->
 
         <combobox :options="nyxStore.variableDefs"
-                      :id="id"
-                      v-model="nyxVar"
-                      v-if="modelValue.mode === 'var'"
+                  :id="id"
+                  v-model="nyxVar"
+                  v-if="modelValue.mode === 'var'"
         />
 
         <!-- ******************************************************************************************************* -->
 
-        <button :class="[{'btn-outline theme-secondary': modelValue.mode === 'val', 'btn-outline theme-primary': modelValue.mode === 'var'}]" type="button" @click="toggle">
+        <button class="btn-sm" :class="[{'btn-outline theme-secondary': modelValue.mode === 'val', 'btn-outline theme-primary': modelValue.mode === 'var'}]" type="button" @click="toggle">
             <i class="bi bi-braces"></i>
         </button>
 

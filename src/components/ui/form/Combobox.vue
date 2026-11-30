@@ -127,6 +127,8 @@ const syncOptions = () => {
 
     /*----------------------------------------------------------------------------------------------------------------*/
 
+    itemsRef.value.parentElement.querySelectorAll(':scope > .menu-item[data-bs-value]').forEach((item) => item.remove());
+
     itemsRef.value.replaceChildren(...[...items].map(([key, option]) => {
 
         const item = document.createElement('button');
@@ -177,6 +179,18 @@ const onChange = (event) => {
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
+const onBlur = (event) => {
+
+    if(props.multiple || !props.allowCustom || values.value.length || event.relatedTarget?.closest('.menu'))
+    {
+        return;
+    }
+
+    comboboxInstance?.add(event.target.value.trim());
+};
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
 const toggleMenu = () => {
 
     if(!props.disabled)
@@ -212,6 +226,7 @@ const initCombobox = () => {
     comboboxInstance = new Combobox(fieldRef.value, {
         multiple: props.multiple,
         allowCustom: props.allowCustom,
+        createOnBlur: props.multiple && props.allowCustom,
         search: props.searchable,
         placeholder: props.placeholder,
     });
@@ -274,7 +289,7 @@ onBeforeUnmount(() => {
 
         <div :class="[multiple ? 'combobox-control' : 'combobox form-control form-control-sm form-adorn', {'disabled': disabled}]" ref="fieldRef" @click="showMenu" v-else>
 
-            <input class="form-ghost combobox-input" type="text" :placeholder="placeholder" :disabled="disabled" :readonly="!searchable && !allowCustom" :id="id" ref="inputRef" />
+            <input class="form-ghost combobox-input" type="text" :placeholder="placeholder" :disabled="disabled" :readonly="!searchable && !allowCustom" :id="id" ref="inputRef" @blur="onBlur" />
 
             <i class="bi bi-chevron-down combobox-caret" @click.stop="toggleMenu" v-if="!multiple"></i>
 
