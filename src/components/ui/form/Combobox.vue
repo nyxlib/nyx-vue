@@ -107,7 +107,12 @@ const options = computed(() => new Map(props.options.map((option) => {
 
 const syncValidity = (selected = values.value) => {
 
-    inputRef.value?.setCustomValidity(props.required && !props.disabled && !selected.length ? 'Please select a value.' : '');
+    const invalid = props.required && !props.disabled && !selected.length;
+    const controlEl = editable.value ? inputRef.value : fieldRef.value;
+
+    inputRef.value?.setCustomValidity(invalid ? 'Please select a value.' : '');
+
+    controlEl?.classList.toggle('is-invalid', invalid);
 };
 
 /*--------------------------------------------------------------------------------------------------------------------*/
