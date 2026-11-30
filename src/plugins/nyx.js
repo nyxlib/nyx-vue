@@ -144,15 +144,7 @@ const _init_func = (mqtt, nss) => {
 
 const _final_func = () => {
 
-    clearInterval(_timer);
-
-    _timer = null;
-
-    if(_mqtt)
-    {
-        _mqtt.setConnectionCallback(null);
-        _mqtt.setMessageCallback(null);
-    }
+    _mqtt.setConnectionCallback(null);
 };
 
 /*--------------------------------------------------------------------------------------------------------------------*/
