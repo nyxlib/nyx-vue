@@ -138,6 +138,7 @@ const toggle = () => {
         <!-- ******************************************************************************************************* -->
 
         <combobox :options="nyxStore.variableDefs"
+                  :allow-absent="true"
                   :id="id"
                   v-model="nyxVar"
                   v-if="modelValue.mode === 'var'"
