@@ -198,7 +198,7 @@ provide('updateIcon', (tabId, tabIcon) => {
         <!-- NAV TABS                                                                                                -->
         <!-- ******************************************************************************************************* -->
 
-        <div class="card-header nav nav-tabs" style="padding-bottom: 1px;" ref="tabListRef">
+        <div class="card-header nav nav-tabs flex-row" style="padding-bottom: 1px;" ref="tabListRef">
 
             <!-- *************************************************************************************************** -->
 

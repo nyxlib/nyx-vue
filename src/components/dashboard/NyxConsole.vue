@@ -83,10 +83,11 @@ onBeforeUnmount(() => {
     <button class="btn-xs btn-solid theme-secondary" type="button" @click="show">
         <i class="bi bi-card-text"></i>
         logs
-        <span class="badge rounded-pill theme-danger">
-            {{ nyxStore.numberOfMessages(props.deviceName) }}
-        </span>
     </button>
+
+    <!-- *********************************************************************************************************** -->
+
+    <small>, {{ nyxStore.numberOfMessages(props.deviceName) }} message(s) </small>
 
     <!-- *********************************************************************************************************** -->
     <!-- MODAL                                                                                                       -->
@@ -107,10 +108,8 @@ onBeforeUnmount(() => {
                             <button class="btn-xs btn-solid theme-secondary" type="button" @click="clear">
                                 <i class="bi bi-trash"></i>
                                 clear
-                                <span class="badge rounded-pill theme-danger">
-                                    {{ nyxStore.numberOfMessages(props.deviceName) }}
-                                </span>
                             </button>
+                            <small>, {{ nyxStore.numberOfMessages(props.deviceName) }} message(s)</small>
                             ]
                         </h5>
 

@@ -1,7 +1,7 @@
 <script setup>
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-import {inject, computed, reactive, onMounted, onUnmounted} from 'vue';
+import {ref, inject, computed, reactive, onMounted, onUnmounted} from 'vue';
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
@@ -40,6 +40,10 @@ const nyx = inject('nyx');
 /*--------------------------------------------------------------------------------------------------------------------*/
 
 const nyxStore = useNyxStore();
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+const homeActive = ref(false);
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 /* FUNCTIONS                                                                                                          */
@@ -121,11 +125,11 @@ onUnmounted(() => {
         <!-- HOME PANEL                                                                                              -->
         <!-- ******************************************************************************************************* -->
 
-        <tab-pane pane-class="d-flex flex-column align-items-center justify-content-center" title="Home" icon="house">
+        <tab-pane pane-class="d-flex flex-column align-items-center justify-content-center" title="Home" icon="house" @shown="homeActive = true" @hidden="homeActive = false">
 
             <nyx-home @connect="emit('connect')" @disconnect="emit('disconnect')">
 
-                <slot name="home"></slot>
+                <slot name="home" :active="homeActive"></slot>
 
             </nyx-home>
 
