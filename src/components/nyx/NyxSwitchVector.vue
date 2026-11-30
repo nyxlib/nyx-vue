@@ -142,7 +142,7 @@ onBeforeUnmount(() => {
             <template v-if="defSwitchVector['@rule'] === 'OneOfMany'">
 
                 <div class="btn-group btn-group-sm mb-1 w-75" v-if="defSwitchVector['children'].length < 4">
-                    <button class="btn" :class="{'btn-solid theme-primary': defSwitch['$'] === 'On', 'btn-outline theme-secondary': defSwitch['$'] === 'Off'}" :style="{'width': `${100.0 / props.defSwitchVector['children'].length}%`}" :disabled="defSwitchVector['@perm'] === 'wo'" v-for="(defSwitch, index) in defSwitchVector['children']" :key="index" @click="sendMessage(index)">
+                    <button :class="{'btn-solid theme-primary': defSwitch['$'] === 'On', 'btn-outline theme-secondary': defSwitch['$'] === 'Off'}" :style="{'width': `${100.0 / props.defSwitchVector['children'].length}%`}" :disabled="defSwitchVector['@perm'] === 'wo'" v-for="(defSwitch, index) in defSwitchVector['children']" :key="index" @click="sendMessage(index)">
                         <i :class="['position-absolute', 'bi', 'bi-circle-fill', `fg-${COLORS[defSwitchVector['@state']]}`]" style="top: calc(0.25rem + 1px); left: 0.5rem;" v-if="index === 0 && !showStatus"></i>
                         {{ defSwitch['@label'] || defSwitch['@name'] }}
                     </button>
@@ -168,7 +168,7 @@ onBeforeUnmount(() => {
             <template v-if="defSwitchVector['@rule'] === 'AtMostOne'">
 
                 <div class="btn-group btn-group-sm mb-1 w-75">
-                    <button class="btn" :class="{'btn-solid theme-primary': defSwitch['$'] === 'On', 'btn-outline theme-secondary': defSwitch['$'] === 'Off'}" :style="{'width': `${100.0 / props.defSwitchVector['children'].length}%`}" :disabled="defSwitchVector['@perm'] === 'wo'" v-for="(defSwitch, index) in defSwitchVector['children']" :key="index" @click="sendMessage(index)">
+                    <button :class="{'btn-solid theme-primary': defSwitch['$'] === 'On', 'btn-outline theme-secondary': defSwitch['$'] === 'Off'}" :style="{'width': `${100.0 / props.defSwitchVector['children'].length}%`}" :disabled="defSwitchVector['@perm'] === 'wo'" v-for="(defSwitch, index) in defSwitchVector['children']" :key="index" @click="sendMessage(index)">
                         <i :class="['position-absolute', 'bi', 'bi-circle-fill', `fg-${COLORS[defSwitchVector['@state']]}`]" style="top: calc(0.25rem + 1px); left: 0.5rem;" v-if="index === 0 && !showStatus"></i>
                         <i :class="['bi', {'bi-check-circle': defSwitch['$'] === 'On', 'bi-circle': defSwitch['$'] === 'Off'}]" v-if="defSwitchVector['children'].length > 1"></i>
                         {{ defSwitch['@label'] || defSwitch['@name'] }}
@@ -184,7 +184,7 @@ onBeforeUnmount(() => {
             <template v-if="defSwitchVector['@rule'] === 'AnyOfMany'">
 
                 <div class="btn-group btn-group-sm mb-1 w-75">
-                    <button class="btn" :class="{'btn-solid theme-primary': defSwitch['$'] === 'On', 'btn-outline theme-secondary': defSwitch['$'] === 'Off'}" :style="{'width': `${100.0 / props.defSwitchVector['children'].length}%`}" :disabled="defSwitchVector['@perm'] === 'wo'" v-for="(defSwitch, index) in defSwitchVector['children']" :key="index" @click="sendMessage(index)">
+                    <button :class="{'btn-solid theme-primary': defSwitch['$'] === 'On', 'btn-outline theme-secondary': defSwitch['$'] === 'Off'}" :style="{'width': `${100.0 / props.defSwitchVector['children'].length}%`}" :disabled="defSwitchVector['@perm'] === 'wo'" v-for="(defSwitch, index) in defSwitchVector['children']" :key="index" @click="sendMessage(index)">
                         <i :class="['position-absolute', 'bi', 'bi-circle-fill', `fg-${COLORS[defSwitchVector['@state']]}`]" style="top: calc(0.25rem + 1px); left: 0.5rem;" v-if="index === 0 && !showStatus"></i>
                         <i :class="['bi', {'bi-check-square': defSwitch['$'] === 'On', 'bi-square': defSwitch['$'] === 'Off'}]" v-if="defSwitchVector['children'].length > 1"></i>
                         {{ defSwitch['@label'] || defSwitch['@name'] }}

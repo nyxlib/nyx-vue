@@ -161,7 +161,7 @@ onBeforeUnmount(() => {
 
             <div class="pb-1" v-if="defNumberVector['@perm'] !== 'ro' && direction === 'row'">
 
-                <button class="btn btn-sm btn-solid theme-primary position-relative h-100 w-100" @click="sendMessage">
+                <button class="btn-sm btn-solid theme-primary position-relative h-100 w-100" @click="sendMessage">
                     <i :class="['position-absolute', 'bi', 'bi-circle-fill', `fg-${COLORS[defNumberVector['@state']]}`]" style="top: calc(0.25rem + 1px); left: 0.5rem;" v-if="!showStatus"></i>
                     Apply
                 </button>
@@ -176,7 +176,7 @@ onBeforeUnmount(() => {
 
         <div class="lg:col-2 pb-1" v-if="defNumberVector['@perm'] !== 'ro' && direction === 'col'">
 
-            <button class="btn btn-sm btn-solid theme-primary position-relative h-100 w-100" @click="sendMessage">
+            <button class="btn-sm btn-solid theme-primary position-relative h-100 w-100" @click="sendMessage">
                 <i :class="['position-absolute', 'bi', 'bi-circle-fill', `fg-${COLORS[defNumberVector['@state']]}`]" style="top: calc(0.25rem + 1px); left: 0.5rem;" v-if="!showStatus"></i>
                 Apply
             </button>

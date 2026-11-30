@@ -31,11 +31,11 @@ const emit = defineEmits([
 
         <br /><br />
 
-        <button class="btn btn-outline theme-success" type="button" style="width: 100%;" @click="emit('connect')" v-if="!nyxStore.isConnected">
+        <button class="btn-outline theme-success" type="button" style="width: 100%;" @click="emit('connect')" v-if="!nyxStore.isConnected">
             Connect
         </button>
 
-        <button class="btn btn-outline theme-secondary" type="button" style="width: 100%;" @click="emit('disconnect')" v-if="nyxStore.isConnected">
+        <button class="btn-outline theme-secondary" type="button" style="width: 100%;" @click="emit('disconnect')" v-if="nyxStore.isConnected">
             Disconnect
         </button>
 

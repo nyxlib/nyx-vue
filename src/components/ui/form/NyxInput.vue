@@ -145,7 +145,7 @@ const toggle = () => {
 
         <!-- ******************************************************************************************************* -->
 
-        <button :class="['btn', {'btn-outline theme-secondary': modelValue.mode === 'val', 'btn-outline theme-primary': modelValue.mode === 'var'}]" type="button" @click="toggle">
+        <button :class="[{'btn-outline theme-secondary': modelValue.mode === 'val', 'btn-outline theme-primary': modelValue.mode === 'var'}]" type="button" @click="toggle">
             <i class="bi bi-braces"></i>
         </button>
 

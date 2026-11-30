@@ -80,7 +80,7 @@ onBeforeUnmount(() => {
     <!-- BUTTON                                                                                                       -->
     <!-- *********************************************************************************************************** -->
 
-    <button class="btn btn-xs btn-solid theme-secondary" type="button" @click="show">
+    <button class="btn-xs btn-solid theme-secondary" type="button" @click="show">
         <i class="bi bi-card-text"></i>
         logs
         <span class="badge rounded-pill theme-danger">
@@ -104,7 +104,7 @@ onBeforeUnmount(() => {
                             <i class="bi bi-card-text"></i>
                             {{ props.deviceName }}
                             [
-                            <button class="btn btn-xs btn-solid theme-secondary" type="button" @click="clear">
+                            <button class="btn-xs btn-solid theme-secondary" type="button" @click="clear">
                                 <i class="bi bi-trash"></i>
                                 clear
                                 <span class="badge rounded-pill theme-danger">
