@@ -31,11 +31,13 @@ import Splitter from './components/ui/container/Splitter.vue';
 import NavTabs from './components/ui/container/NavTabs.vue';
 import TabPane from './components/ui/container/TabPane.vue';
 
-import NyxInput from './components/ui/form/NyxInput.vue';
-import DateTime from './components/ui/form/DateTime.vue';
+import Combobox from './components/ui/form/Combobox.vue';
 import InputRange from './components/ui/form/InputRange.vue';
 import Sexagesimal from './components/ui/form/Sexagesimal.vue';
 import Gauge from './components/ui/form/Gauge.vue';
+import DateTime from './components/ui/form/DateTime.vue';
+
+import NyxInput from './components/ui/form/NyxInput.vue';
 
 import NyxTopology from './components/NyxTopology.vue';
 import NyxVariables from './components/NyxVariables.vue';
@@ -90,11 +92,13 @@ const setup = (app, pinia = null) => {
     app.component('NavTabs', NavTabs);
     app.component('TabPane', TabPane);
 
-    app.component('NyxInput', NyxInput);
-    app.component('DateTime', DateTime);
+    app.component('Combobox', Combobox);
     app.component('InputRange', InputRange);
     app.component('Sexagesimal', Sexagesimal);
     app.component('Gauge', Gauge);
+    app.component('DateTime', DateTime);
+
+    app.component('NyxInput', NyxInput);
 
     /*----------------------------------------------------------------------------------------------------------------*/
 

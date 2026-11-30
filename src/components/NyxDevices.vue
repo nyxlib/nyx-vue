@@ -3,7 +3,9 @@
 
 import {watch, reactive} from 'vue';
 
-import NyxCombobox from './ui/form/NyxCombobox.vue';
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+import Combobox from './ui/form/Combobox.vue';
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
@@ -102,7 +104,7 @@ watch(() => props.modelValue, (modelValue) => {
                                 </td>
                                 <td class="text-center">
 
-                                    <nyx-combobox
+                                    <combobox
                                         :options="nyxStore.deviceDefs"
                                         :allow-custom="true"
                                         :model-value="localDevices[categoryDef.value]"

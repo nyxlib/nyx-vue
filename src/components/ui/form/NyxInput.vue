@@ -5,11 +5,11 @@ import {computed} from 'vue';
 
 import * as uuid from 'uuid';
 
-import NyxCombobox from './NyxCombobox.vue';
-
 /*--------------------------------------------------------------------------------------------------------------------*/
 
 import useNyxStore from '../../../stores/nyx.js';
+
+import Combobox from './Combobox.vue';
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 /* VARIABLES                                                                                                          */
@@ -137,7 +137,7 @@ const toggle = () => {
 
         <!-- ******************************************************************************************************* -->
 
-        <nyx-combobox :options="nyxStore.variableDefs"
+        <combobox :options="nyxStore.variableDefs"
                       :id="id"
                       v-model="nyxVar"
                       v-if="modelValue.mode === 'var'"
