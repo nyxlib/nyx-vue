@@ -105,7 +105,6 @@ watch(() => props.modelValue, (modelValue) => {
                                     <nyx-combobox
                                         :options="nyxStore.deviceDefs"
                                         :allow-custom="true"
-                                        :label="`${categoryDef.label} device`"
                                         :model-value="localDevices[categoryDef.value]"
                                         @update:model-value="(value) => setDevice(categoryDef.value, value)"
 

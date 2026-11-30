@@ -94,7 +94,7 @@ onBeforeUnmount(() => {
 
     <teleport to="body">
 
-        <dialog class="dialog dialog-lg" data-bs-theme="dark" aria-label="Device logs" ref="consoleEl">
+        <dialog class="dialog dialog-lg" data-bs-theme="dark" ref="consoleEl">
 
                     <!-- ******************************************************************************************* -->
 
@@ -114,7 +114,7 @@ onBeforeUnmount(() => {
                             ]
                         </h5>
 
-                        <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
 
                     </div>
 

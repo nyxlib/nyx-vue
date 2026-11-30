@@ -198,11 +198,11 @@ provide('updateIcon', (tabId, tabIcon) => {
         <!-- NAV TABS                                                                                                -->
         <!-- ******************************************************************************************************* -->
 
-        <div class="card-header nav nav-tabs" style="padding-bottom: 1px;" role="tablist" ref="tabListRef">
+        <div class="card-header nav nav-tabs" style="padding-bottom: 1px;" ref="tabListRef">
 
             <!-- *************************************************************************************************** -->
 
-            <button :class="['nav-link', 'px-3', 'py-2', tab.tabClass]" type="button" data-bs-toggle="tab" :data-bs-target="`#${tab.tabId}`" role="tab" v-for="tab in sortedTabs" :key="tab.tabId">
+            <button :class="['nav-link', 'px-3', 'py-2', tab.tabClass]" type="button" data-bs-toggle="tab" :data-bs-target="`#${tab.tabId}`" v-for="tab in sortedTabs" :key="tab.tabId">
 
                 <i :class="['bi', `bi-${tab.tabIcon}`]" v-if="tab.tabIcon"></i>
 
@@ -246,11 +246,11 @@ provide('updateIcon', (tabId, tabIcon) => {
         <!-- NAV TABS                                                                                                -->
         <!-- ******************************************************************************************************* -->
 
-        <div :class="['nav', 'nav-tabs', navClass]" role="tablist" ref="tabListRef">
+        <div :class="['nav', 'nav-tabs', navClass]" ref="tabListRef">
 
             <!-- *************************************************************************************************** -->
 
-            <button :class="['nav-link', 'px-3', 'py-2', tab.tabClass]" type="button" data-bs-toggle="tab" :data-bs-target="`#${tab.tabId}`" role="tab" v-for="tab in sortedTabs" :key="tab.tabId">
+            <button :class="['nav-link', 'px-3', 'py-2', tab.tabClass]" type="button" data-bs-toggle="tab" :data-bs-target="`#${tab.tabId}`" v-for="tab in sortedTabs" :key="tab.tabId">
 
                 <i :class="['bi', `bi-${tab.tabIcon}`]" v-if="tab.tabIcon"></i>
 

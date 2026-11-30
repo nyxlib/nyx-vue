@@ -128,7 +128,7 @@ onUnmounted(() => {
 
     <!-- *********************************************************************************************************** -->
 
-    <div :class="['tab-pane', 'h-100']" role="tabpanel" :id="tabId">
+    <div :class="['tab-pane', 'h-100']" :id="tabId">
 
         <div :class="['h-100', paneClass]">
 

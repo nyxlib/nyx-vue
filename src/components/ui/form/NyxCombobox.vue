@@ -28,10 +28,6 @@ const props = defineProps({
         type: String,
         default: '',
     },
-    label: {
-        type: String,
-        default: 'Select a value',
-    },
     id: {
         type: String,
         default: () => `nyx_combobox_${uuid.v4()}`,
@@ -68,7 +64,7 @@ const syncOptions = () => {
 
     /*----------------------------------------------------------------------------------------------------------------*/
 
-    const options = new Map(props.options.map(option => [String(option.value), String(option.label)]));
+    const options = new Map(props.options.map((option) => [String(option.value), String(option.label)]));
 
     if(props.modelValue && !options.has(props.modelValue))
     {
@@ -84,6 +80,7 @@ const syncOptions = () => {
         item.type = 'button';
         item.className = 'menu-item';
         item.dataset.bsValue = value;
+
         item.textContent = label;
         item.classList.toggle('selected', value === props.modelValue);
 
@@ -93,6 +90,8 @@ const syncOptions = () => {
     /*----------------------------------------------------------------------------------------------------------------*/
 
     comboboxInstance?.update();
+
+    /*----------------------------------------------------------------------------------------------------------------*/
 };
 
 /*--------------------------------------------------------------------------------------------------------------------*/
@@ -104,7 +103,6 @@ const onAdd = () => {
     for(const item of menuRef.value.querySelectorAll('.selected'))
     {
         item.classList.remove('selected');
-        item.setAttribute('aria-selected', 'false');
     }
 };
 
@@ -113,7 +111,10 @@ const onAdd = () => {
 const onChange = (event) => {
 
     emit('update:modelValue', event.value[0] ?? '');
-    void comboboxInstance.hide();
+
+    comboboxInstance.hide();
+
+    return;
 };
 
 /*--------------------------------------------------------------------------------------------------------------------*/
@@ -133,15 +134,14 @@ onMounted(() => {
     fieldRef.value.addEventListener('add.bs.combobox', onAdd);
     fieldRef.value.addEventListener('change.bs.combobox', onChange);
 
-    comboboxInstance = new Combobox(fieldRef.value, {
-        multiple: true,
-        allowCustom: props.allowCustom,
-    });
+    comboboxInstance = new Combobox(fieldRef.value, {multiple: true, allowCustom: props.allowCustom});
 });
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
 onBeforeUnmount(() => {
+
+    ////Options();
 
     fieldRef.value.removeEventListener('add.bs.combobox', onAdd);
     fieldRef.value.removeEventListener('change.bs.combobox', onChange);
@@ -160,11 +160,11 @@ onBeforeUnmount(() => {
 
         <div class="combobox-control" ref="fieldRef">
 
-            <input class="form-ghost combobox-input" type="text" :placeholder="placeholder" :aria-label="label" :id="id" />
+            <input class="form-ghost combobox-input" type="text" :placeholder="placeholder" :id="id" />
 
         </div>
 
-        <div class="menu" :aria-label="label" ref="menuRef"></div>
+        <div class="menu" ref="menuRef"></div>
 
     </div>
 
