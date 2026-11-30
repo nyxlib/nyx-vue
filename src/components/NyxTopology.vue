@@ -378,9 +378,9 @@ onUnmounted(() => {
     <!-- *********************************************************************************************************** -->
 
     <div class="card">
-        <div class="card-header px-3 py-2">
+        <div class="card-header d-block px-3 py-2">
             <i class="bi bi-diagram-3"></i>
-            Network
+            Network topology
         </div>
         <div class="card-body px-0 py-0">
 

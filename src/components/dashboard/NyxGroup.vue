@@ -22,7 +22,7 @@ defineProps({
     direction: {
         type: String,
         default: 'col',
-        validator: (value) => ['row', 'column'].includes(value),
+        validator: (value) => ['row', 'col'].includes(value),
     },
     showStatus: {
         type: Boolean,
