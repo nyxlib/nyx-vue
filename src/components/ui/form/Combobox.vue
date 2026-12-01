@@ -405,27 +405,6 @@ class ComboboxAdapter extends Combobox {
 
     /*----------------------------------------------------------------------------------------------------------------*/
 
-    _handleEditorChipFocus(event)
-    {
-        if(event.key === 'Backspace' && !this._editor.value)
-        {
-            const item = this._getSelectedItems().at(-1);
-
-            if(item)
-            {
-                event.preventDefault();
-
-                this.remove(item.dataset.bsValue);
-            }
-
-            return;
-        }
-
-        super._handleEditorChipFocus(event);
-    }
-
-    /*----------------------------------------------------------------------------------------------------------------*/
-
     _syncCandidate(query)
     {
         const value = query.trim();
@@ -585,11 +564,11 @@ onBeforeUnmount(disposeCombobox);
 
     <!-- *********************************************************************************************************** -->
 
-    <div class="nyx-combobox" v-on="{'change.bs.combobox': onChange}">
+    <div class="nyx-combobox form-control form-control-sm form-adorn min-w-0" @click="onShow" v-on="{'change.bs.combobox': onChange}">
 
         <!-- ******************************************************************************************************* -->
 
-        <button class="form-control form-control-sm combobox-toggle" type="button" :disabled="disabled" :id="id" ref="fieldRef" @click="onToggle" v-if="!editable">
+        <button class="form-ghost combobox-toggle p-0" type="button" :disabled="disabled" :id="id" ref="fieldRef" @click="onToggle" v-if="!editable">
 
             <span class="combobox-value"></span>
 
@@ -599,19 +578,9 @@ onBeforeUnmount(disposeCombobox);
 
         <!-- ******************************************************************************************************* -->
 
-        <div class="combobox form-control form-control-sm form-adorn" :class="{'disabled': disabled}" ref="fieldRef" @click="onShow" v-else>
+        <div class="flex-fill min-w-0" :class="multiple ? 'combobox-control border-0 p-0 bg-transparent min-h-0' : 'combobox'" ref="fieldRef" v-else>
 
-            <div class="flex-fill min-w-0" :class="{'combobox-control border-0 p-0 bg-transparent': multiple}">
-
-                <input class="form-ghost combobox-input" type="text" :placeholder="inputPlaceholder" :disabled="disabled" :readonly="!searchable && !allowCustom" :id="id" ref="inputRef" @focus="onFocus" @blur="onBlur" />
-
-            </div>
-
-            <button class="btn-sm btn-icon btn-link theme-secondary" type="button" @mousedown.prevent @click.stop="onClear" v-if="clearable">
-                <i class="bi bi-x-lg"></i>
-            </button>
-
-            <i class="bi bi-chevron-down combobox-caret" @click.stop="onToggle" v-if="!multiple"></i>
+            <input class="form-ghost combobox-input min-w-0" type="text" :placeholder="inputPlaceholder" :disabled="disabled" :readonly="!searchable && !allowCustom" :id="id" ref="inputRef" @focus="onFocus" @blur="onBlur" />
 
         </div>
 
@@ -623,9 +592,17 @@ onBeforeUnmount(disposeCombobox);
 
             <div class="combobox-no-results d-none">No results</div>
 
-            <button class="menu-item fg-secondary" type="button" @click="onClear" v-if="!editable && clearable">Clear</button>
-
         </div>
+
+        <!-- ******************************************************************************************************* -->
+
+        <button class="btn-sm btn-icon btn-link theme-secondary" type="button" @mousedown.prevent @click.stop="onClear" v-if="clearable">
+            <i class="bi bi-x-lg"></i>
+        </button>
+
+        <button class="btn-sm btn-icon btn-link theme-secondary" type="button" :disabled="disabled" @mousedown.prevent @click.stop="onToggle" v-if="editable && !multiple">
+            <i class="bi bi-chevron-down"></i>
+        </button>
 
         <!-- ******************************************************************************************************* -->
 
@@ -642,24 +619,24 @@ onBeforeUnmount(disposeCombobox);
 <style scoped>
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-.combobox-control {
+.form-adorn:has(.chip) {
 
-    --bs-combobox-control-padding-y: var(--bs-btn-input-sm-padding-y);
-    --bs-combobox-control-ghost-min-width: 1ch;
+    --bs-control-padding-x: var(--bs-control-padding-y);
 
-    --bs-control-min-height: var(--bs-btn-input-sm-min-height);
-    --bs-control-font-size: var(--bs-btn-input-sm-font-size);
-    --bs-control-line-height: var(--bs-btn-input-sm-line-height);
-
-    min-block-size: 0;
-    outline: 0;
+    padding-inline: var(--bs-control-padding-x);
 }
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-.combobox-caret {
+.combobox-control {
 
-    cursor: pointer;
+    --bs-combobox-control-padding-y: var(--bs-control-padding-y);
+
+    --bs-control-min-height: inherit;
+    --bs-control-font-size: inherit;
+    --bs-control-line-height: inherit;
+
+    outline: 0;
 }
 
 /*--------------------------------------------------------------------------------------------------------------------*/
