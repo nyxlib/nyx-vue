@@ -46,11 +46,15 @@ let datepickerInstance = null;
 /* FUNCTIONS                                                                                                          */
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-const getTargetElement = () => props.inline ? inlineRef.value : inputRef.value;
+const getTargetElement = () => props.inline ? inlineRef.value
+                                            : inputRef.value
+;
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-const getSelectedDates = () => props.modelValue instanceof Date ? [props.modelValue] : [];
+const getSelectedDates = () => props.modelValue instanceof Date ? [props.modelValue]
+                                                                : [/*-----------*/]
+;
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
@@ -68,6 +72,8 @@ const destroyDatepicker = () => {
 /*--------------------------------------------------------------------------------------------------------------------*/
 
 const createDatepicker = () => {
+
+    /*----------------------------------------------------------------------------------------------------------------*/
 
     const element = getTargetElement();
 
@@ -141,9 +147,7 @@ watch(() => props.modelValue, (newValue) => {
 
     /*----------------------------------------------------------------------------------------------------------------*/
 
-    const currValue = datepickerInstance.selectedDates?.[0] ?? null;
-
-    if(areSameDates(currValue, newValue))
+    if(areSameDates(datepickerInstance.selectedDates[0] ?? null, newValue))
     {
         return;
     }
@@ -158,6 +162,8 @@ watch(() => props.modelValue, (newValue) => {
     {
         datepickerInstance.clear({silent: true});
     }
+
+    /*----------------------------------------------------------------------------------------------------------------*/
 });
 
 /*--------------------------------------------------------------------------------------------------------------------*/
