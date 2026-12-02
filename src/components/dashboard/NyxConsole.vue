@@ -80,7 +80,7 @@ onBeforeUnmount(() => {
     <!-- BUTTON                                                                                                       -->
     <!-- *********************************************************************************************************** -->
 
-    <button class="btn-xs btn-solid theme-secondary" type="button" @click="show">
+    <button class="btn-xs btn-solid theme-primary" type="button" @click="show">
         <i class="bi bi-card-text"></i>
         logs
     </button>
