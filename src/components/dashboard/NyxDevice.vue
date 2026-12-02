@@ -36,14 +36,14 @@ defineProps({
     <!-- *********************************************************************************************************** -->
 
     <div class="shadow-sm card mb-5" style="width: 100%; max-width: 1200px;">
-        <div class="card-header d-block px-5 py-3">
+        <div class="card-header d-block">
             <i class="bi bi-command"></i>
             {{ deviceName }}
             [
                 <nyx-console :device-name="deviceName" />
             ]
         </div>
-        <div :class="['card-body', 'px-5', 'py-3', {'nyx-group-disabled': !nyxStore.isConnected}]">
+        <div :class="['card-body', {'nyx-group-disabled': !nyxStore.isConnected}]">
 
             <!-- *************************************************************************************************** -->
 

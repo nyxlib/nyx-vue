@@ -68,11 +68,11 @@ const filteredStreams = computed(() => {
     <!-- *********************************************************************************************************** -->
 
     <div class="card">
-        <div class="card-header d-block px-5 py-3">
+        <div class="card-header d-block">
             <i class="bi bi-braces"></i>
             Variables
         </div>
-        <div class="card-body d-block px-5 py-3">
+        <div class="card-body">
 
             <nav-tabs>
 
@@ -92,7 +92,7 @@ const filteredStreams = computed(() => {
                     <!-- ******************************************************************************************* -->
 
                     <div class="table-responsive">
-                        <table class="table table-sm table-striped">
+                        <table class="table table-sm table-striped mb-0">
                             <thead>
                                 <tr>
                                     <th style="width: 66.66%;">Variable</th>
@@ -128,7 +128,7 @@ const filteredStreams = computed(() => {
                     <!-- ******************************************************************************************* -->
 
                     <div class="table-responsive">
-                        <table class="table table-sm table-striped">
+                        <table class="table table-sm table-striped mb-0">
                             <thead>
                                 <tr>
                                     <th style="width: 66.66%;">BLOB</th>
@@ -164,7 +164,7 @@ const filteredStreams = computed(() => {
                     <!-- ******************************************************************************************* -->
 
                     <div class="table-responsive">
-                        <table class="table table-sm table-striped">
+                        <table class="table table-sm table-striped mb-0">
                             <thead>
                                 <tr>
                                     <th style="width: 33.33%;">Stream</th>

@@ -66,10 +66,10 @@ watch(() => props.modelValue, (modelValue) => {
     <!-- *********************************************************************************************************** -->
 
     <div class="card">
-        <div class="card-header px-5 py-3">
+        <div class="card-header d-block">
             Devices
         </div>
-        <div class="card-body px-5 py-3">
+        <div class="card-body">
 
             <div class="alert theme-warning mb-1" v-if="!nyxStore.isConnected">
                 <i class="bi bi-exclamation-triangle"></i> Not connected!
@@ -80,7 +80,7 @@ watch(() => props.modelValue, (modelValue) => {
 
                     <!-- ******************************************************************************************* -->
 
-                    <table class="table table-sm table-striped">
+                    <table class="table table-sm table-striped mb-0">
 
                         <!-- *************************************************************************************** -->
 
