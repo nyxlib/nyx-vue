@@ -97,35 +97,35 @@ onBeforeUnmount(() => {
 
         <dialog class="dialog dialog-lg" data-bs-theme="dark" ref="consoleEl">
 
-                    <!-- ******************************************************************************************* -->
+                <!-- *********************************************************************************************** -->
 
-                    <div class="dialog-header px-5 py-3">
+                <div class="dialog-header px-5 py-3">
 
-                        <h5 class="dialog-title">
-                            <i class="bi bi-card-text"></i>
-                            {{ props.deviceName }}
-                            [
-                            <button class="btn-xs btn-solid theme-secondary" type="button" @click="clear">
-                                <i class="bi bi-trash"></i>
-                                clear
-                            </button>
-                            <small>, {{ nyxStore.numberOfMessages(props.deviceName) }} message(s)</small>
-                            ]
-                        </h5>
+                    <h5 class="dialog-title">
+                        <i class="bi bi-card-text"></i>
+                        {{ props.deviceName }}
+                        [
+                        <button class="btn-xs btn-solid theme-secondary" type="button" @click="clear">
+                            <i class="bi bi-trash"></i>
+                            clear
+                        </button>
+                        <small>, {{ nyxStore.numberOfMessages(props.deviceName) }} message(s)</small>
+                        ]
+                    </h5>
 
-                        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
 
-                    </div>
+                </div>
 
-                    <!-- ******************************************************************************************* -->
+                <!-- *********************************************************************************************** -->
 
-                    <div class="dialog-body px-5 py-3">
+                <div class="dialog-body px-5 py-3">
 
-                        <pre class="font-monospace overflow-y-scroll" style="min-height: 30vh; max-height: 80vh;"><code v-for="entry in nyxStore.messageDict[props.deviceName]" :key="entry">{{ `${entry.timestamp}: ${entry.message.trim()}\n` }}</code></pre>
+                    <pre class="font-monospace overflow-y-scroll" style="min-height: 30vh; max-height: 80vh;"><code v-for="entry in nyxStore.messageDict[props.deviceName]" :key="entry">{{ `${entry.timestamp}: ${entry.message.trim()}\n` }}</code></pre>
 
-                    </div>
+                </div>
 
-                    <!-- ******************************************************************************************* -->
+                <!-- *********************************************************************************************** -->
 
         </dialog>
 
