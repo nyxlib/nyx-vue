@@ -121,7 +121,7 @@ onBeforeUnmount(() => {
 
                 <div class="dialog-body px-5 py-3">
 
-                    <pre class="font-monospace overflow-y-scroll" style="min-height: 30vh; max-height: 80vh;"><code v-for="entry in nyxStore.messageDict[props.deviceName]" :key="entry">{{ `${entry.timestamp}: ${entry.message.trim()}\n` }}</code></pre>
+                    <pre class="font-monospace overflow-y-scroll m-0" style="min-height: 30vh; max-height: 80vh;"><code v-for="entry in nyxStore.messageDict[props.deviceName]" :key="entry">{{ `${entry.timestamp}: ${entry.message.trim()}\n` }}</code></pre>
 
                 </div>
 
