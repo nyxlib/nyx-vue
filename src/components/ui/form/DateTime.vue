@@ -85,7 +85,7 @@ const createDatepicker = () => {
     /*----------------------------------------------------------------------------------------------------------------*/
 
     datepickerInstance = new AirDatepicker(element, {
-        locale: en,
+        locale: en.default,
         inline: props.inline,
         timepicker: props.enableTime,
         selectedDates: getSelectedDates(),
