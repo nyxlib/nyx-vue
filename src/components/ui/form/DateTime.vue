@@ -1,24 +1,33 @@
 <script setup>
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-import {ref, watch, onMounted, onBeforeUnmount} from 'vue';
+import {ref, watch, computed, normalizeClass, onMounted, onUnmounted} from 'vue';
 
-import AirDatepicker from 'air-datepicker';
+import {time, Calendar} from 'vanilla-calendar-pro';
 
-import en from 'air-datepicker/locale/en';
+import {parse, format, isValid} from 'date-fns';
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+import 'vanilla-calendar-pro/styles/time.css';
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 /* VARIABLES                                                                                                          */
 /*--------------------------------------------------------------------------------------------------------------------*/
 
 const props = defineProps({
+    mode: {
+        type: String,
+        default: 'datetime',
+        validator: (value) => ['date', 'time', 'datetime'].includes(value),
+    },
     inline: {
         type: Boolean,
         default: true,
     },
-    enableTime: {
-        type: Boolean,
-        default: true,
+    class: {
+        type: [String, Array, Object],
+        default: null,
     },
     modelValue: {
         type: Date,
@@ -35,154 +44,253 @@ const emit = defineEmits([
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-const inlineRef = ref(null);
-const inputRef = ref(null);
+const targetRef = ref(null);
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-let datepickerInstance = null;
+const pattern = computed(() => ({
+    date: 'yyyy-MM-dd',
+    time: 'HH:mm',
+    datetime: 'yyyy-MM-dd HH:mm',
+})[props.mode]);
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+const calendarClass = computed(() => normalizeClass([
+    'vc',
+    'nyx-datetime-calendar',
+    props.inline ? props.class : null,
+]));
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+let calendarInstance = null;
+
+let inputEl = null;
+
+let value = null;
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 /* FUNCTIONS                                                                                                          */
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-const getTargetElement = () => props.inline ? inlineRef.value
-                                            : inputRef.value
-;
+const updateInput = () => {
 
-/*--------------------------------------------------------------------------------------------------------------------*/
+    if(inputEl)
+    {
+        inputEl.value = value ? format(value, pattern.value) : '';
 
-const getSelectedDates = () => props.modelValue instanceof Date ? [props.modelValue]
-                                                                : [/*-----------*/]
-;
-
-/*--------------------------------------------------------------------------------------------------------------------*/
-
-const areSameDates = (date1, date2) => (date1 === null && date2 === null) || (date1 instanceof Date && date2 instanceof Date && date1.getTime() === date2.getTime());
-
-/*--------------------------------------------------------------------------------------------------------------------*/
-
-const destroyDatepicker = () => {
-
-    datepickerInstance?.destroy();
-
-    datepickerInstance = null;
+        inputEl.setCustomValidity('');
+    }
 };
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-const createDatepicker = () => {
+const syncValue = (newValue) => {
+
+    /*------------------------------------------------------------------------------------------------------------*/
+
+    value = isValid(newValue) ? new Date(newValue) : null;
 
     /*----------------------------------------------------------------------------------------------------------------*/
 
-    const element = getTargetElement();
+    calendarInstance?.set({
+        selectedDates: value && props.mode !== 'time' ? [value] : [],
+        ...(props.mode !== 'date' ? {
+            selectedTime: value ? format(value, 'HH:mm') : '00:00',
+        } : {}),
+        ...(value ? {
+            selectedYear: value.getFullYear(),
+            selectedMonth: value.getMonth(),
+        } : {}),
+    });
 
-    if(!element)
+    /*----------------------------------------------------------------------------------------------------------------*/
+
+    updateInput();
+
+    /*----------------------------------------------------------------------------------------------------------------*/
+};
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+const emitValue = (newValue) => {
+
+    /*----------------------------------------------------------------------------------------------------------------*/
+
+    value = newValue;
+
+    updateInput();
+
+    /*----------------------------------------------------------------------------------------------------------------*/
+
+    emit('update:modelValue', value ? new Date(value) : null);
+
+    emit('date-change', value ? new Date(value) : null);
+
+    /*----------------------------------------------------------------------------------------------------------------*/
+};
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+const selectValue = (self, _, isError = false) => {
+
+    if(isError)
     {
         return;
     }
 
     /*----------------------------------------------------------------------------------------------------------------*/
 
-    datepickerInstance = new AirDatepicker(element, {
-        locale: en.default,
-        inline: props.inline,
-        timepicker: props.enableTime,
-        selectedDates: getSelectedDates(),
-        autoClose: !props.inline && !props.enableTime,
-        dateFormat: 'yyyy-MM-dd',
-        timeFormat: 'HH:mm',
-        minutesStep: 1,
+    const date = self.context.selectedDates[0];
+    const time = self.context.selectedTime;
 
-        buttons: [
-            /*--------------------------------------------------------------------------------------------------------*/
+    const text = {
+        date: date,
+        time: time,
+        datetime: date && `${date} ${time}`,
+    }[props.mode];
 
-            {
-                content: 'Now',
-                onClick: (dp) => {
+    /*----------------------------------------------------------------------------------------------------------------*/
 
-                    dp.selectDate(new Date(), {
-                        updateTime: true,
-                    });
-                }
-            }
+    emitValue(text ? parse(text, pattern.value, value ?? new Date()) : null);
 
-            /*--------------------------------------------------------------------------------------------------------*/
-        ],
+    if(props.mode === 'date')
+    {
+        self.hide();
+    }
 
-        onSelect: ({date}) => {
-
-            /*--------------------------------------------------------------------------------------------------------*/
-
-            const selectedDate = date instanceof Date ? new Date(date) : null;
-
-            emit('update:modelValue', selectedDate);
-
-            emit('date-change', selectedDate);
-
-            /*--------------------------------------------------------------------------------------------------------*/
-        },
-    });
+    /*----------------------------------------------------------------------------------------------------------------*/
 };
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-const rebuildDatepicker = () => {
+const changeInput = () => {
 
-    destroyDatepicker();
+    /*----------------------------------------------------------------------------------------------------------------*/
 
-    createDatepicker();
+    const text = inputEl.value.trim();
+
+    const date = text ? parse(text, pattern.value, value ?? new Date()) : null;
+
+    if(text && (!isValid(date) || format(date, pattern.value) !== text))
+    {
+        inputEl.setCustomValidity(`Use ${pattern.value}.`);
+
+        return;
+    }
+
+    /*----------------------------------------------------------------------------------------------------------------*/
+
+    syncValue(date);
+
+    emitValue(value);
+
+    /*----------------------------------------------------------------------------------------------------------------*/
+};
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+/* CALENDAR                                                                                                           */
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+const destroyCalendar = () => {
+
+    calendarInstance?.destroy();
+
+    calendarInstance = null;
+
+    inputEl = null;
+};
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+const createCalendar = () => {
+
+    /*----------------------------------------------------------------------------------------------------------------*/
+
+    inputEl = props.inline ? null : targetRef.value;
+
+    /*----------------------------------------------------------------------------------------------------------------*/
+
+    calendarInstance = new Calendar(targetRef.value, {
+        /*------------------------------------------------------------------------------------------------------------*/
+
+        extensions: props.mode === 'date' ? [/**/] : [time],
+        inputMode: !props.inline,
+        locale: 'en-US',
+        themeAttrDetect: '[data-bs-theme]',
+
+        /*------------------------------------------------------------------------------------------------------------*/
+
+        styles: {
+            calendar: calendarClass.value,
+        },
+
+        /*------------------------------------------------------------------------------------------------------------*/
+
+        selectionDatesMode: props.mode === 'time' ? false : 'single',
+        selectionTimeMode: props.mode === 'date' ? false : (((24))),
+        onClickDate: selectValue,
+        onChangeTime: selectValue,
+
+        /*------------------------------------------------------------------------------------------------------------*/
+
+        layouts: {
+            default: props.mode === 'time' ? '<#ControlTime />' : '',
+        },
+
+        /*------------------------------------------------------------------------------------------------------------*/
+    });
+
+    /*----------------------------------------------------------------------------------------------------------------*/
+
+    syncValue(props.modelValue);
+
+    calendarInstance.init();
+
+    /*----------------------------------------------------------------------------------------------------------------*/
 };
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 /* WATCHERS                                                                                                           */
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-watch(() => props.modelValue, (newValue) => {
+watch([
+    () => props.mode,
+    () => props.inline,
+    () => props.modelValue,
+    calendarClass,
+], ([mode, inline, newValue, classes], [oldMode, oldInline]) => {
 
-    if(!datepickerInstance)
+    if(mode !== oldMode || inline !== oldInline)
     {
-        return;
-    }
+        destroyCalendar();
 
-    /*----------------------------------------------------------------------------------------------------------------*/
-
-    if(areSameDates(datepickerInstance.selectedDates[0] ?? null, newValue))
-    {
-        return;
-    }
-
-    /*----------------------------------------------------------------------------------------------------------------*/
-
-    if(newValue instanceof Date)
-    {
-        datepickerInstance.selectDate(newValue, {silent: true});
+        createCalendar();
     }
     else
     {
-        datepickerInstance.clear({silent: true});
+        calendarInstance.styles.calendar = classes;
+
+        if((newValue?.getTime() ?? null) !== (value?.getTime() ?? null))
+        {
+            syncValue(newValue);
+        }
     }
 
-    /*----------------------------------------------------------------------------------------------------------------*/
+}, {
+    flush: 'post',
 });
-
-/*--------------------------------------------------------------------------------------------------------------------*/
-
-watch(() => props.inline, rebuildDatepicker);
-
-/*--------------------------------------------------------------------------------------------------------------------*/
-
-watch(() => props.enableTime, rebuildDatepicker);
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 /* INITIALIZATION                                                                                                     */
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-onMounted(createDatepicker);
+onMounted(createCalendar);
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-onBeforeUnmount(destroyDatepicker);
+onUnmounted(destroyCalendar);
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 </script>
@@ -191,12 +299,56 @@ onBeforeUnmount(destroyDatepicker);
 
     <!-- *********************************************************************************************************** -->
 
-    <div class="adp-inline-host" ref="inlineRef" v-if="inline"></div>
+    <div :class="calendarClass" ref="targetRef" :key="mode" v-if="inline"></div>
 
     <!-- *********************************************************************************************************** -->
 
-    <input type="text" class="form-control" ref="inputRef" v-else />
+    <input type="text" :class="props.class" :placeholder="pattern" ref="targetRef" :key="`input-${mode}`" @change="changeInput" v-else />
 
     <!-- *********************************************************************************************************** -->
 
 </template>
+
+<style>
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+.nyx-datetime-calendar [data-vc="time"] {
+
+    --vc-focus-outline-color: var(--bs-focus-ring-color);
+    --vc-time-border-color: var(--bs-datepicker-border-color);
+    --vc-time-separator-color: var(--bs-datepicker-color);
+    --vc-time-input-bg: var(--bs-datepicker-bg);
+    --vc-time-input-color: var(--bs-datepicker-color);
+    --vc-time-input-bg-hover: var(--bs-datepicker-day-hover-bg);
+    --vc-time-range-bg: var(--bs-datepicker-bg);
+    --vc-time-range-track-color: var(--bs-datepicker-border-color);
+    --vc-time-range-thumb-bg: var(--bs-datepicker-day-selected-bg);
+    --vc-time-range-thumb-border: var(--bs-datepicker-day-selected-bg);
+    --vc-time-range-thumb-border-hover: var(--bs-datepicker-day-selected-bg);
+}
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+.nyx-datetime-calendar > [data-vc="time"]:first-child {
+
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+.nyx-datetime-calendar[data-vc-input][data-vc-position="bottom"] {
+
+    margin-block-start: +.25rem;
+}
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+.nyx-datetime-calendar[data-vc-input][data-vc-position="top"] {
+
+    margin-block-start: -.25rem;
+}
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+</style>
