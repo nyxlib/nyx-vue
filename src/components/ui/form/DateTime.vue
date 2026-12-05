@@ -59,7 +59,7 @@ const pattern = computed(() => ({
 const calendarClass = computed(() => normalizeClass([
     'vc',
     'nyx-datetime-calendar',
-    props.inline ? props.class : null,
+    props.inline && props.class,
 ]));
 
 /*--------------------------------------------------------------------------------------------------------------------*/
