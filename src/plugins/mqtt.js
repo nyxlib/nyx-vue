@@ -21,8 +21,8 @@ const DISCONNECTED = 3;
 
 let _url = null;
 let _client = null;
-let _connectionCallback = null;
-let _messageCallback = null;
+let _connectionCallbacks = new Set();
+let _messageCallbacks = new Set();
 let _connected = false;
 
 /*--------------------------------------------------------------------------------------------------------------------*/
@@ -43,9 +43,9 @@ const _update_func = (endpoint, username, password) => {
         {
             /*--------------------------------------------------------------------------------------------------------*/
 
-            if(_connectionCallback)
+            for(const callback of _connectionCallbacks)
             {
-                _connectionCallback(DISCONNECTING);
+                callback(DISCONNECTING);
             }
 
             /*--------------------------------------------------------------------------------------------------------*/
@@ -74,9 +74,9 @@ const _update_func = (endpoint, username, password) => {
     {
         /*------------------------------------------------------------------------------------------------------------*/
 
-        if(_connectionCallback)
+        for(const callback of _connectionCallbacks)
         {
-            _connectionCallback(CONNECTING);
+            callback(CONNECTING);
         }
 
         /*------------------------------------------------------------------------------------------------------------*/
@@ -117,9 +117,9 @@ const _update_func = (endpoint, username, password) => {
 
             useNyxStore().isConnected = true;
 
-            if(_connectionCallback)
+            for(const callback of _connectionCallbacks)
             {
-                _connectionCallback(CONNECTED);
+                callback(CONNECTED);
             }
         };
 
@@ -143,9 +143,9 @@ const _update_func = (endpoint, username, password) => {
 
             useNyxStore().isConnected = false;
 
-            if(_connectionCallback)
+            for(const callback of _connectionCallbacks)
             {
-                _connectionCallback(DISCONNECTED);
+                callback(DISCONNECTED);
             }
         };
 
@@ -158,9 +158,9 @@ const _update_func = (endpoint, username, password) => {
                 return;
             }
 
-            if(_messageCallback)
+            for(const callback of _messageCallbacks)
             {
-                _messageCallback(
+                callback(
                     message.topic,
                     message.payloadString
                 );
@@ -269,16 +269,56 @@ const _check_func = (endpoint, username, password) => new Promise((resolve, reje
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-const _setConnectionCallback_func = (callback) => {
+const _addConnectionCallback_func = (callback) => {
 
-    _connectionCallback = typeof callback === 'function' ? callback : null;
+    if(typeof callback === 'function')
+    {
+        _connectionCallbacks.add(callback);
+    }
 };
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-const _setMessageCallback_func = (callback) => {
+const _addMessageCallback_func = (callback) => {
 
-    _messageCallback = typeof callback === 'function' ? callback : null;
+    if(typeof callback === 'function')
+    {
+        _messageCallbacks.add(callback);
+    }
+};
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+const _removeConnectionCallback_func = (callback) => {
+
+    if(typeof callback === 'function')
+    {
+        _connectionCallbacks.delete(callback);
+    }
+};
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+const _removeMessageCallback_func = (callback) => {
+
+    if(typeof callback === 'function')
+    {
+        _messageCallbacks.delete(callback);
+    }
+};
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+const _clearConnectionCallback_func = () => {
+
+    _connectionCallbacks.clear();
+};
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+const _clearMessageCallback_func = () => {
+
+    _messageCallbacks.clear();
 };
 
 /*--------------------------------------------------------------------------------------------------------------------*/
@@ -336,18 +376,22 @@ export default {
     install(app)
     {
         app.provide('mqtt', {
-            CONNECTING           : CONNECTING                 ,
-            CONNECTED            : CONNECTED                  ,
-            DISCONNECTING        : DISCONNECTING              ,
-            DISCONNECTED         : DISCONNECTED               ,
-            connected            : _connected_func            ,
-            update               : _update_func               ,
-            check                : _check_func                ,
-            setConnectionCallback: _setConnectionCallback_func,
-            setMessageCallback   : _setMessageCallback_func   ,
-            subscribe            : _subscribe_func            ,
-            unsubscribe          : _unsubscribe_func          ,
-            emit                 : _emit_func                 ,
+            CONNECTING              : CONNECTING                    ,
+            CONNECTED               : CONNECTED                     ,
+            DISCONNECTING           : DISCONNECTING                 ,
+            DISCONNECTED            : DISCONNECTED                  ,
+            connected               : _connected_func               ,
+            update                  : _update_func                  ,
+            check                   : _check_func                   ,
+            addConnectionCallback   : _addConnectionCallback_func   ,
+            addMessageCallback      : _addMessageCallback_func      ,
+            removeConnectionCallback: _removeConnectionCallback_func,
+            removeMessageCallback   : _removeMessageCallback_func   ,
+            clearConnectionCallback : _clearConnectionCallback_func ,
+            clearMessageCallback    : _clearMessageCallback_func    ,
+            subscribe               : _subscribe_func               ,
+            unsubscribe             : _unsubscribe_func             ,
+            emit                    : _emit_func                    ,
         });
     }
 };

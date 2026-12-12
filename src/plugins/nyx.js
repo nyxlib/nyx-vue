@@ -15,6 +15,11 @@ let _mqtt = null;
 let _nss = null;
 
 /*--------------------------------------------------------------------------------------------------------------------*/
+
+let _connectionCallback = null;
+let _messageCallback = null;
+
+/*--------------------------------------------------------------------------------------------------------------------*/
 /* FUNCTIONS                                                                                                          */
 /*--------------------------------------------------------------------------------------------------------------------*/
 
@@ -83,7 +88,7 @@ const _init_func = (mqtt, nss) => {
     /* SETUP MESSAGE MECHANISM                                                                                        */
     /*----------------------------------------------------------------------------------------------------------------*/
 
-    const _connectionCallback = (state) => {
+    _connectionCallback = (state) => {
 
         /**/ if(state === _mqtt.CONNECTED)
         {
@@ -101,16 +106,11 @@ const _init_func = (mqtt, nss) => {
         }
     };
 
-    _mqtt.setConnectionCallback(_connectionCallback);
-
-    _connectionCallback(
-        _mqtt.connected() ? _mqtt.CONNECTED
-                          : _mqtt.DISCONNECTED
-    );
+    _mqtt.addConnectionCallback(_connectionCallback);
 
     /*----------------------------------------------------------------------------------------------------------------*/
 
-    _mqtt.setMessageCallback((topic, payload) => {
+    _messageCallback = (topic, payload) => {
 
         try
         {
@@ -135,7 +135,16 @@ const _init_func = (mqtt, nss) => {
         {
             console.error(`Error parsing message: ${e}`);
         }
-    });
+    };
+
+    _mqtt.addMessageCallback(_messageCallback);
+
+    /*----------------------------------------------------------------------------------------------------------------*/
+
+    _connectionCallback(
+        _mqtt.connected() ? _mqtt.CONNECTED
+                          : _mqtt.DISCONNECTED
+    );
 
     /*----------------------------------------------------------------------------------------------------------------*/
 };
@@ -144,7 +153,9 @@ const _init_func = (mqtt, nss) => {
 
 const _final_func = () => {
 
-    _mqtt.setConnectionCallback(null);
+    _mqtt.removeMessageCallback(_messageCallback);
+
+    _mqtt.removeConnectionCallback(_connectionCallback);
 };
 
 /*--------------------------------------------------------------------------------------------------------------------*/
