@@ -14,6 +14,10 @@ defineProps({
         type: Boolean,
         default: false,
     },
+    pills: {
+        type: Boolean,
+        default: false,
+    },
     navClass: {
         type: [String, Array, Object],
         default: 'mb-5',
@@ -198,28 +202,30 @@ provide('updateIcon', (tabId, tabIcon) => {
         <!-- NAV TABS                                                                                                -->
         <!-- ******************************************************************************************************* -->
 
-        <div class="card-header nav nav-tabs flex-row border-bottom-0 pb-0" ref="tabListRef">
+        <div class="card-header">
+            <div :class="['nav', pills ? 'nav-pills' : 'nav-tabs card-header-tabs', 'flex-row']" ref="tabListRef">
 
-            <!-- *************************************************************************************************** -->
+                <!-- *********************************************************************************************** -->
 
-            <button :class="['nav-link', 'px-5', 'py-3', tab.tabClass]" type="button" data-bs-toggle="tab" :data-bs-target="`#${tab.tabId}`" v-for="tab in sortedTabs" :key="tab.tabId">
+                <button :class="['nav-link', 'px-5', 'py-3', tab.tabClass]" type="button" data-bs-toggle="tab" :data-bs-target="`#${tab.tabId}`" v-for="tab in sortedTabs" :key="tab.tabId">
 
-                <i :class="['bi', `bi-${tab.tabIcon}`]" v-if="tab.tabIcon"></i>
+                    <i :class="['bi', `bi-${tab.tabIcon}`]" v-if="tab.tabIcon"></i>
 
-                {{ tab.tabTitle }}
+                    {{ tab.tabTitle }}
 
-            </button>
+                </button>
 
-            <!-- *************************************************************************************************** -->
+                <!-- *********************************************************************************************** -->
 
-            <div :class="['pb-3', {'ms-auto': !sortedTabs.some((tab) => tab.tabClass?.includes('ms-auto') || tab.tabClass?.includes('me-auto'))}]">
+                <div :class="['pb-3', {'ms-auto': !sortedTabs.some((tab) => tab.tabClass?.includes('ms-auto') || tab.tabClass?.includes('me-auto'))}]">
 
-                <slot name="button"></slot>
+                    <slot name="button"></slot>
+
+                </div>
+
+                <!-- *********************************************************************************************** -->
 
             </div>
-
-            <!-- *************************************************************************************************** -->
-
         </div>
 
         <!-- ******************************************************************************************************* -->
@@ -246,7 +252,7 @@ provide('updateIcon', (tabId, tabIcon) => {
         <!-- NAV TABS                                                                                                -->
         <!-- ******************************************************************************************************* -->
 
-        <div :class="['nav', 'nav-tabs', 'nyx-tabs', navClass]" ref="tabListRef">
+        <div :class="['nav', pills ? 'nav-pills' : 'nav-tabs', navClass]" ref="tabListRef">
 
             <!-- *************************************************************************************************** -->
 
