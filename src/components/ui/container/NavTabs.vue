@@ -246,7 +246,7 @@ provide('updateIcon', (tabId, tabIcon) => {
         <!-- NAV TABS                                                                                                -->
         <!-- ******************************************************************************************************* -->
 
-        <div :class="['nav', 'nav-tabs', navClass]" ref="tabListRef">
+        <div :class="['nav', 'nav-tabs', 'nyx-tabs', navClass]" ref="tabListRef">
 
             <!-- *************************************************************************************************** -->
 
@@ -287,3 +287,56 @@ provide('updateIcon', (tabId, tabIcon) => {
     <!-- *********************************************************************************************************** -->
 
 </template>
+
+
+<style>
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+.nav-tabs.nyx-tabs {
+    --tab-radius: 10px;
+
+    padding-inline: var(--tab-radius);
+}
+
+.nav-tabs.nyx-tabs .nav-link {
+    transition: color 0.15s ease-in-out;
+}
+
+.nav-tabs.nyx-tabs .nav-link.active {
+    --tab-border: var(--bs-nav-tabs-border-color);
+    --tab-bg: var(--bs-nav-tabs-link-active-bg);
+
+    position: relative;
+    z-index: 1;
+    border-color: var(--tab-border) var(--tab-border) var(--tab-bg);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.nav-tabs.nyx-tabs .nav-link.active::before,
+.nav-tabs.nyx-tabs .nav-link.active::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    width: calc(var(--tab-radius) + 1px);
+    height: calc(var(--tab-radius) + 1px);
+    pointer-events: none;
+    background: radial-gradient(
+        circle at 0.5px 0.5px,
+        transparent calc(var(--tab-radius) - 0.75px),
+        var(--tab-border) calc(var(--tab-radius) - 0.25px) calc(var(--tab-radius) + 0.25px),
+        var(--tab-bg) calc(var(--tab-radius) + 0.75px)
+    );
+}
+
+.nav-tabs.nyx-tabs .nav-link.active::before {
+    right: 100%;
+}
+
+.nav-tabs.nyx-tabs .nav-link.active::after {
+    left: 100%;
+    transform: scaleX(-1);
+}
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+</style>
