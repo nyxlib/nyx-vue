@@ -198,7 +198,7 @@ provide('updateIcon', (tabId, tabIcon) => {
         <!-- NAV TABS                                                                                                -->
         <!-- ******************************************************************************************************* -->
 
-        <div class="card-header nav nav-tabs flex-row" style="padding-bottom: 1px;" ref="tabListRef">
+        <div class="card-header nav nav-tabs flex-row border-bottom-0 pb-0" ref="tabListRef">
 
             <!-- *************************************************************************************************** -->
 
@@ -292,17 +292,17 @@ provide('updateIcon', (tabId, tabIcon) => {
 <style>
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-.nav-tabs.nyx-tabs {
+.nav-tabs {
     --tab-radius: 10px;
 
     padding-inline: var(--tab-radius);
 }
 
-.nav-tabs.nyx-tabs .nav-link {
+.nav-tabs .nav-link {
     transition: color 0.15s ease-in-out;
 }
 
-.nav-tabs.nyx-tabs .nav-link.active {
+.nav-tabs .nav-link.active {
     --tab-border: var(--bs-nav-tabs-border-color);
     --tab-bg: var(--bs-nav-tabs-link-active-bg);
 
@@ -313,8 +313,8 @@ provide('updateIcon', (tabId, tabIcon) => {
     border-bottom-right-radius: 0;
 }
 
-.nav-tabs.nyx-tabs .nav-link.active::before,
-.nav-tabs.nyx-tabs .nav-link.active::after {
+.nav-tabs .nav-link.active::before,
+.nav-tabs .nav-link.active::after {
     content: "";
     position: absolute;
     bottom: -1px;
@@ -329,11 +329,11 @@ provide('updateIcon', (tabId, tabIcon) => {
     );
 }
 
-.nav-tabs.nyx-tabs .nav-link.active::before {
+.nav-tabs .nav-link.active::before {
     right: 100%;
 }
 
-.nav-tabs.nyx-tabs .nav-link.active::after {
+.nav-tabs .nav-link.active::after {
     left: 100%;
     transform: scaleX(-1);
 }
