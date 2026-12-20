@@ -1,5 +1,7 @@
 /*--------------------------------------------------------------------------------------------------------------------*/
 
+import {inject} from 'vue';
+
 import * as uuid from 'uuid';
 
 /*--------------------------------------------------------------------------------------------------------------------*/
@@ -15,17 +17,63 @@ let _mqtt = null;
 let _nss = null;
 
 /*--------------------------------------------------------------------------------------------------------------------*/
+/* FUNCTIONS                                                                                                          */
+/*--------------------------------------------------------------------------------------------------------------------*/
 
-let _connectionCallback = null;
-let _messageCallback = null;
+const _connectionCallback = (state) => {
+
+    /**/ if(state === _mqtt.CONNECTED)
+    {
+        _mqtt.subscribe('nyx/json');
+        _mqtt.subscribe('nyx/ping/node');
+        _mqtt.subscribe('nyx/ping/client');
+        _mqtt.subscribe('nyx/ping/special');
+
+        _mqtt.emit('nyx/cmd/json', '{"<>": "getProperties", "@version": "1.7"}');
+    }
+    else if(state === _mqtt.DISCONNECTING)
+    {
+        _mqtt.emit('nyx/cmd/json', `{"<>": "enableBLOB", "@client": "${useNyxStore().clientId}", "$": "Never"}`);
+        _mqtt.emit('nyx/cmd/json', `{"<>": "enableStream", "@client": "${useNyxStore().clientId}", "$": "Never"}`);
+    }
+};
 
 /*--------------------------------------------------------------------------------------------------------------------*/
-/* FUNCTIONS                                                                                                          */
+
+const _messageCallback = (topic, payload) => {
+
+    try
+    {
+        /**/ if(topic === 'nyx/json')
+        {
+            _processMessage(JSON.parse(payload));
+        }
+        else if(topic === 'nyx/ping/node')
+        {
+            useNyxStore().nodePingDict[payload] = Date.now();
+        }
+        else if(topic === 'nyx/ping/client')
+        {
+            useNyxStore().clientPingDict[payload] = Date.now();
+        }
+        else if(topic === 'nyx/ping/special')
+        {
+            useNyxStore().specialPingDict[payload] = Date.now();
+        }
+    }
+    catch(e)
+    {
+        console.error(`Error parsing message: ${e}`);
+    }
+};
+
 /*--------------------------------------------------------------------------------------------------------------------*/
 
 const _init_func = (mqtt, nss) => {
 
     /*----------------------------------------------------------------------------------------------------------------*/
+
+    if(_mqtt && _mqtt !== mqtt) _final_func();
 
     _mqtt = mqtt;
     _nss = nss;
@@ -36,11 +84,7 @@ const _init_func = (mqtt, nss) => {
 
     if(!_timer)
     {
-        /*------------------------------------------------------------------------------------------------------------*/
-
         const nyxStore = useNyxStore();
-
-        /*------------------------------------------------------------------------------------------------------------*/
 
         const clientId = localStorage.getItem('nyx-client-id') ?? (() => {
 
@@ -51,95 +95,36 @@ const _init_func = (mqtt, nss) => {
             return clientId;
         })();
 
-        /*------------------------------------------------------------------------------------------------------------*/
-
         let clientIPId = null;
 
-        fetch('https://api.ipify.org?format=json').then(response => response.json())
+        const timer = setInterval(() => {
 
-            /*--------------------------------------------------------------------------------------------------------*/
+            if(clientIPId) _mqtt.emit('nyx/ping/client', clientIPId);
 
-            .then((data) => {
+        }, 5 * 1000);
 
-                clientIPId = `${data.ip}-${clientId}`;
+        _timer = timer;
+
+        fetch('https://api.ipify.org?format=json').then((response) => response.json())
+            .then((data) => `${data.ip}-${clientId}`)
+            .catch(() => `NOIP-${clientId}`)
+            .then((id) => {
+
+                if(_timer === timer)
+                {
+                    nyxStore.clientId = id;
+                    clientIPId = id;
+                }
             })
-
-            .catch(() => {
-
-                clientIPId = `NOIP-${clientId}`;
-            })
-
-            /*--------------------------------------------------------------------------------------------------------*/
-
-            .finally(() => {
-
-                nyxStore.clientId = clientIPId;
-
-                _timer = setInterval(() => _mqtt.emit('nyx/ping/client', clientIPId), 5 * 1000);
-            })
-
-            /*--------------------------------------------------------------------------------------------------------*/
         ;
-
-        /*------------------------------------------------------------------------------------------------------------*/
     }
 
     /*----------------------------------------------------------------------------------------------------------------*/
     /* SETUP MESSAGE MECHANISM                                                                                        */
     /*----------------------------------------------------------------------------------------------------------------*/
 
-    _connectionCallback = (state) => {
-
-        /**/ if(state === _mqtt.CONNECTED)
-        {
-            _mqtt.subscribe('nyx/json');
-            _mqtt.subscribe('nyx/ping/node');
-            _mqtt.subscribe('nyx/ping/client');
-            _mqtt.subscribe('nyx/ping/special');
-
-            _mqtt.emit('nyx/cmd/json', '{"<>": "getProperties", "@version": "1.7"}');
-        }
-        else if(state === _mqtt.DISCONNECTING)
-        {
-            _mqtt.emit('nyx/cmd/json', `{"<>": "enableBLOB", "@client": "${useNyxStore().clientId}", "$": "Never"}`);
-            _mqtt.emit('nyx/cmd/json', `{"<>": "enableStream", "@client": "${useNyxStore().clientId}", "$": "Never"}`);
-        }
-    };
-
     _mqtt.addConnectionCallback(_connectionCallback);
-
-    /*----------------------------------------------------------------------------------------------------------------*/
-
-    _messageCallback = (topic, payload) => {
-
-        try
-        {
-            /**/ if(topic === 'nyx/json')
-            {
-                _processMessage(JSON.parse(payload));
-            }
-            else if(topic === 'nyx/ping/node')
-            {
-                useNyxStore().nodePingDict[payload] = Date.now();
-            }
-            else if(topic === 'nyx/ping/client')
-            {
-                useNyxStore().clientPingDict[payload] = Date.now();
-            }
-            else if(topic === 'nyx/ping/special')
-            {
-                useNyxStore().specialPingDict[payload] = Date.now();
-            }
-        }
-        catch(e)
-        {
-            console.error(`Error parsing message: ${e}`);
-        }
-    };
-
     _mqtt.addMessageCallback(_messageCallback);
-
-    /*----------------------------------------------------------------------------------------------------------------*/
 
     _connectionCallback(
         _mqtt.connected() ? _mqtt.CONNECTED
@@ -153,9 +138,14 @@ const _init_func = (mqtt, nss) => {
 
 const _final_func = () => {
 
-    _mqtt.removeMessageCallback(_messageCallback);
+    _mqtt?.removeConnectionCallback(_connectionCallback);
+    _mqtt?.removeMessageCallback(_messageCallback);
 
-    _mqtt.removeConnectionCallback(_connectionCallback);
+    clearInterval(_timer);
+
+    _timer = null;
+    _mqtt = null;
+    _nss = null;
 };
 
 /*--------------------------------------------------------------------------------------------------------------------*/
@@ -486,6 +476,16 @@ export default {
 
     install(app)
     {
+        const mqtt = app.runWithContext(() => inject('mqtt'));
+
+        app.onUnmount(() => {
+
+            if(_mqtt === mqtt)
+            {
+                _final_func();
+            }
+        });
+
         app.provide('nyx', {
             /* INITIALISATION */
             init: _init_func,
