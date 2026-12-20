@@ -7,7 +7,6 @@ import {createPinia} from 'pinia';
 import * as floatingUI from '@floating-ui/dom';
 import * as bootstrap from 'bootstrap';
 import draggable from 'vuedraggable';
-import airDatepicker from 'air-datepicker';
 import chartJS from 'chart.js/auto';
 import * as echarts from 'echarts';
 import * as uuid from 'uuid';
