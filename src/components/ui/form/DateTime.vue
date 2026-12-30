@@ -60,8 +60,8 @@ let calendarInstance = null;
 
 const pattern = computed(() => ({
     date: 'yyyy-MM-dd',
-    time: 'HH:mm',
-    datetime: 'yyyy-MM-dd HH:mm',
+    time: 'HH:mm:ss',
+    datetime: 'yyyy-MM-dd HH:mm:ss',
 })[props.mode]);
 
 /*--------------------------------------------------------------------------------------------------------------------*/
@@ -99,7 +99,7 @@ const syncValue = (newValue) => {
     calendarInstance?.set({
         selectedDates: value && props.mode !== 'time' ? [value] : [],
         ...(props.mode !== 'date' ? {
-            selectedTime: value ? format(value, 'HH:mm') : '00:00',
+            selectedTime: value ? format(value, 'HH:mm:ss') : '00:00:00',
         } : {}),
         ...(value ? {
             selectedYear: value.getFullYear(),
