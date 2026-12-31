@@ -1,3 +1,33 @@
+<script>
+/*--------------------------------------------------------------------------------------------------------------------*/
+/* PATTERNS                                                                                                           */
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+const DATE_PATTERN = 'yyyy-MM-dd';
+const CALENDAR_TIME_PATTERN = 'HH:mm';
+const SECONDS_PATTERN = 'ss';
+const OFFSET_PATTERN = 'xxx';
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+const buildDateTimeValues = (date, hoursMinutes, seconds) => {
+
+    const time = `${hoursMinutes}:${seconds}`;
+
+    return {
+        date: date,
+        time: time,
+        datetime: date && `${date} ${time}`,
+    };
+};
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+const PATTERNS = buildDateTimeValues(DATE_PATTERN, CALENDAR_TIME_PATTERN, SECONDS_PATTERN);
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+</script>
+
 <script setup>
 /*--------------------------------------------------------------------------------------------------------------------*/
 
@@ -6,6 +36,8 @@ import {ref, watch, computed, normalizeClass, onMounted, onUnmounted} from 'vue'
 import {time, Calendar} from 'vanilla-calendar-pro';
 
 import {parse, format, isValid} from 'date-fns';
+
+import {TZDate} from '@date-fns/tz';
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
@@ -19,7 +51,11 @@ const props = defineProps({
     mode: {
         type: String,
         default: 'datetime',
-        validator: (value) => ['date', 'time', 'datetime'].includes(value),
+        validator: (value) => Object.keys(PATTERNS).includes(value),
+    },
+    timeZone: {
+        type: String,
+        default: null,
     },
     inline: {
         type: Boolean,
@@ -58,11 +94,7 @@ let calendarInstance = null;
 /* COMPUTED                                                                                                           */
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-const pattern = computed(() => ({
-    date: 'yyyy-MM-dd',
-    time: 'HH:mm:ss',
-    datetime: 'yyyy-MM-dd HH:mm:ss',
-})[props.mode]);
+const pattern = computed(() => PATTERNS[props.mode]);
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
@@ -74,6 +106,39 @@ const calendarClass = computed(() => normalizeClass([
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 /* FUNCTIONS                                                                                                          */
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+const localDate = (date = Date.now()) => props.timeZone ? new TZDate(date, props.timeZone) : new Date(date);
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+const parseValue = (text) => {
+
+    const reference = value ?? localDate();
+
+    /*----------------------------------------------------------------------------------------------------------------*/
+
+    const read = (input, inputPattern) => {
+
+        const date = parse(input, inputPattern, reference);
+
+        return isValid(date) && format(date, pattern.value) === text ? date : null;
+    };
+
+    /*----------------------------------------------------------------------------------------------------------------*/
+
+    if(!value || props.mode === 'date')
+    {
+        return read(text, pattern.value);
+    }
+
+    /* Prefer the previous UTC offset when a local time occurs twice. */
+
+    const offset = format(value, OFFSET_PATTERN);
+
+    return read(text + offset, pattern.value + OFFSET_PATTERN) ?? read(text, pattern.value);
+};
+
 /*--------------------------------------------------------------------------------------------------------------------*/
 
 const updateInput = () => {
@@ -90,20 +155,19 @@ const updateInput = () => {
 
 const syncValue = (newValue) => {
 
-    /*------------------------------------------------------------------------------------------------------------*/
+    const today = localDate();
 
-    value = isValid(newValue) ? new Date(newValue) : null;
+    value = isValid(newValue) ? localDate(newValue) : null;
 
     /*----------------------------------------------------------------------------------------------------------------*/
 
     calendarInstance?.set({
-        selectedDates: value && props.mode !== 'time' ? [value] : [],
+        dateToday: format(today, DATE_PATTERN),
+        selectedDates: value && props.mode !== 'time' ? [format(value, DATE_PATTERN)] : [],
+        selectedYear: (value ?? today).getFullYear(),
+        selectedMonth: (value ?? today).getMonth(),
         ...(props.mode !== 'date' ? {
-            selectedTime: value ? format(value, 'HH:mm:ss') : '00:00:00',
-        } : {}),
-        ...(value ? {
-            selectedYear: value.getFullYear(),
-            selectedMonth: value.getMonth(),
+            selectedTime: value ? format(value, CALENDAR_TIME_PATTERN) : '00:00',
         } : {}),
     });
 
@@ -116,21 +180,50 @@ const syncValue = (newValue) => {
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-const emitValue = (newValue) => {
+const changeValue = (text, fromCalendar) => {
+
+    if(!text && inputEl?.required)
+    {
+        syncValue(value);
+
+        return;
+    }
 
     /*----------------------------------------------------------------------------------------------------------------*/
 
-    value = newValue;
+    const date = text ? parseValue(text) : null;
 
-    updateInput();
+    if(text && !date)
+    {
+        inputEl?.setCustomValidity(`Enter a valid local date or time using ${pattern.value}.`);
+        inputEl?.reportValidity();
+
+        if(fromCalendar)
+        {
+            syncValue(value);
+        }
+
+        return;
+    }
+
+    /*----------------------------------------------------------------------------------------------------------------*/
+
+    if(fromCalendar)
+    {
+        value = date;
+
+        updateInput();
+    }
+    else
+    {
+        syncValue(date);
+    }
 
     /*----------------------------------------------------------------------------------------------------------------*/
 
     emit('update:modelValue', value ? new Date(value) : null);
 
     emit('date-change', value ? new Date(value) : null);
-
-    /*----------------------------------------------------------------------------------------------------------------*/
 };
 
 /*--------------------------------------------------------------------------------------------------------------------*/
@@ -144,18 +237,15 @@ const selectValue = (self, _, isError = false) => {
 
     /*----------------------------------------------------------------------------------------------------------------*/
 
-    const date = self.context.selectedDates[0];
-    const time = self.context.selectedTime;
-
-    const text = {
-        date: date,
-        time: time,
-        datetime: date && `${date} ${time}`,
-    }[props.mode];
+    const values = buildDateTimeValues(
+        self.context.selectedDates[0],
+        self.context.selectedTime,
+        value ? format(value, SECONDS_PATTERN) : '00'
+    );
 
     /*----------------------------------------------------------------------------------------------------------------*/
 
-    emitValue(text ? parse(text, pattern.value, value ?? new Date()) : null);
+    changeValue(values[props.mode], true);
 
     if(props.mode === 'date')
     {
@@ -169,26 +259,7 @@ const selectValue = (self, _, isError = false) => {
 
 const changeInput = () => {
 
-    /*----------------------------------------------------------------------------------------------------------------*/
-
-    const text = inputEl.value.trim();
-
-    const date = text ? parse(text, pattern.value, value ?? new Date()) : null;
-
-    if(text && (!isValid(date) || format(date, pattern.value) !== text))
-    {
-        inputEl.setCustomValidity(`Use ${pattern.value}.`);
-
-        return;
-    }
-
-    /*----------------------------------------------------------------------------------------------------------------*/
-
-    syncValue(date);
-
-    emitValue(value);
-
-    /*----------------------------------------------------------------------------------------------------------------*/
+    changeValue(inputEl.value.trim(), false);
 };
 
 /*--------------------------------------------------------------------------------------------------------------------*/
@@ -260,9 +331,10 @@ const createCalendar = () => {
 watch([
     () => props.mode,
     () => props.inline,
+    () => props.timeZone,
     () => props.modelValue,
     calendarClass,
-], ([mode, inline, newValue, classes], [oldMode, oldInline]) => {
+], ([mode, inline, timeZone, newValue, classes], [oldMode, oldInline, oldTimeZone]) => {
 
     if(mode !== oldMode || inline !== oldInline)
     {
@@ -274,7 +346,7 @@ watch([
     {
         calendarInstance.styles.calendar = classes;
 
-        if((newValue?.getTime() ?? null) !== (value?.getTime() ?? null))
+        if(timeZone !== oldTimeZone || (newValue?.getTime() ?? null) !== (value?.getTime() ?? null))
         {
             syncValue(newValue);
         }
