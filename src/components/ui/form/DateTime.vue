@@ -59,7 +59,7 @@ const props = defineProps({
     },
     inline: {
         type: Boolean,
-        default: true,
+        default: false,
     },
     class: {
         type: [String, Array, Object],
