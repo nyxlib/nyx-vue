@@ -13,6 +13,11 @@ import * as uuid from 'uuid';
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
+import * as dateFns from 'date-fns';
+import * as tz from '@date-fns/tz';
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
 import * as d3 from 'd3';
 import * as d3Zoom from 'd3-zoom';
 import * as d3Selection from 'd3-selection';
@@ -63,6 +68,11 @@ const setup = (app, pinia = null) => {
     window.__NYX_CHARTJS__ = /* NOSONAR */ chartJS;
     window.__NYX_ECHARTS__ = /* NOSONAR */ echarts;
     window.__NYX_UUID__ = /* NOSONAR */ uuid;
+
+    /*----------------------------------------------------------------------------------------------------------------*/
+
+    window.__NYX_DATE_FNS__ = /* NOSONAR */ dateFns;
+    window.__NYX_TZ__       = /* NOSONAR */ tz     ;
 
     /*----------------------------------------------------------------------------------------------------------------*/
 
